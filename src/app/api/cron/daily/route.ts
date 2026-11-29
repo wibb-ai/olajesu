@@ -7,12 +7,14 @@ import { logActivityAs } from '../../../../lib/activity';
 import { cutoffsBetween } from '../../../../lib/delivery';
 import { getDeliveryRules } from '../../../../lib/deliverySettings';
 import { sendEmail } from '../../../../lib/email';
+import { sendMissedChecks } from '../../../../lib/foodSafetyServer';
 import { sendCutoffLists, sendOrderConfirmation } from '../../../../lib/orderEmails';
 import { shopEnabled } from '../../../../lib/shop';
 
 /**
  * Run once a day by Vercel Cron (vercel.json), after the evening Cut-off.
  * - On Cut-off day, emails the kitchen the Cook, Packing and Delivery lists.
+ * - Emails the kitchen any food safety checks missed on the last Kitchen day.
  * - Every day, retries any paid Order's confirmation email that failed to send.
  * Vercel sends "Authorization: Bearer $CRON_SECRET"; anything else is refused.
  */
@@ -26,11 +28,14 @@ export async function GET(request: Request) {
     return new Response('Unauthorized', { status: 401 });
   }
 
-  // Nothing to do until ordering is live.
-  if (!shopEnabled()) return Response.json({ skipped: 'shop not live' });
-
   const payload = await getPayload({ config });
   const report: Record<string, unknown> = {};
+
+  // Food safety: the kitchen keeps its records whether or not the shop is live.
+  report.foodSafety = await sendMissedChecks(payload).catch(err => ({ error: String(err) }));
+
+  // Nothing more to do until ordering is live.
+  if (!shopEnabled()) return Response.json({ ...report, skipped: 'shop not live' });
 
   // Kitchen lists for each delivery date whose Cut-off has passed in the last 3 days, once each:
   // a send is recorded in the Activity log, so a late or missed run catches up without repeats.

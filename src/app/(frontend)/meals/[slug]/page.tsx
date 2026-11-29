@@ -84,6 +84,9 @@ export default async function MealPage({ params }: Props) {
 
             <h3>Allergens</h3>
             <AllergenInfo allergens={meal.allergens} mayContain={meal.mayContain} />
+            <p style={{ marginTop: 6, fontSize: 12 }}>
+              <Link href="/allergens">See every Meal in the allergen table</Link>
+            </p>
 
             <h3>Ingredients</h3>
             <p>{meal.ingredients ? <Ingredients text={meal.ingredients} /> : 'Ingredients are being checked by the kitchen.'}</p>

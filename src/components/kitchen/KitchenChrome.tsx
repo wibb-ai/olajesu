@@ -12,6 +12,8 @@ const TABS = [
   { href: '/kitchen/cook', label: 'Cook', roles: ['master-admin', 'kitchen'] },
   { href: '/kitchen/pack', label: 'Pack', roles: ['master-admin', 'kitchen'] },
   { href: '/kitchen/deliver', label: 'Deliver', roles: ['master-admin', 'kitchen'] },
+  { href: '/kitchen/checks', label: 'Checks', roles: ['master-admin', 'kitchen'] },
+  { href: '/kitchen/records', label: 'Records', roles: ['master-admin'] },
 ] as const;
 
 /** The frame of the screens for the day: big tabs for a phone, the staff member's name, sign out. */

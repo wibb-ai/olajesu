@@ -10,7 +10,7 @@ The protein choice on a Meal that offers one (e.g. Jollof Rice with no protein, 
 An extra item added alongside a Meal (e.g. plantain, Moi Moi, extra protein, a swallow such as eba or pounded yam), priced separately and never discounted by a Pack.
 
 **Batch**
-One cooking run of a Meal. Its cook date sets the use-by date printed on each pack's label.
+One cooking run of a Meal. Its cook date sets the use-by date printed on each pack's label. Each Batch has a cooking temperature and a cooling record in the Food safety records.
 
 **Pack**
 A fixed-size bundle of Meals (5 or 10) where the Customer chooses each Meal. The chosen Meals' prices are reduced by a percentage set in the Admin Dashboard. Add-ons don't count toward a Pack. Any mix of Meals is allowed, including the same Meal several times, and an Order may hold several Packs alongside single Meals. A Pack can only be bought full; a part-filled one is either filled or turned into single Meals at full price, by the Customer's choice.
@@ -20,6 +20,9 @@ How many days a Meal stays safe to eat after cooking. With the Batch's cook date
 
 **Allergen check**
 A named person's dated confirmation that a Meal's ingredients and allergens were checked against every packet label. A Meal can't go on sale without one.
+
+**Allergen table**
+The public list of every Meal and Add-on on the menu against the 14 allergens, with any "may contain" warning. Built from the Allergen checks, so it is never out of step with them; also printed for the kitchen wall.
 
 **Order**
 A one-time purchase of Meals and/or Packs, paid by card at checkout. Distinct from a Catering Enquiry.
@@ -74,6 +77,21 @@ The top staff role in the Admin Dashboard, with every right, including Refunds a
 
 **Kitchen** (staff role)
 Cooks, packs and delivers: records Allergen checks, sets Meal availability, and works from the Cook, Packing and Delivery lists. OlaJesu delivers its own Meals, so there is no separate Driver role. Sees Customers' names and Order contents, and delivery details only on the delivery day. No prices, Refunds or Customer emails.
+
+**Food safety record**
+A dated reading or check made by named kitchen staff, kept as the kitchen's food safety diary for inspectors: fridge and freezer temperatures, cooking and cooling of each Batch, food temperature on delivery, supplier deliveries, opening and closing checks, cleaning, probe thermometer checks, pest checks, Problems and the 4-weekly review. Never edited or deleted; a mistake is fixed by a Correction. Kept at least 2 years.
+
+**Kitchen day**
+A day the kitchen is open, set by the Master admin. Daily Food safety records are due only on Kitchen days.
+
+**Problem**
+A Food safety record outside its safe limit (e.g. a fridge above 8°C), or a problem staff report. It can't be saved without what was done about it, and the Kitchen inbox is told at once.
+
+**Correction**
+A Food safety record that fixes a mistake in an earlier one, pointing to it. The earlier record stays, marked as corrected.
+
+**4-weekly review**
+The Master admin's sign-off, at least every 4 weeks, that the Food safety records were kept and the Problems dealt with.
 
 **Activity log**
 The record of who did each sensitive action in the Admin Dashboard, and when: price changes, Meal availability, Allergen checks, Refunds, kitchen cancellations, Account deletions and staff changes. Staff are switched off, never deleted, so their name stays on it.

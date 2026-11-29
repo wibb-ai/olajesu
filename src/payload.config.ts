@@ -5,12 +5,15 @@ import { fileURLToPath } from 'url';
 
 import { ActivityLog } from './collections/ActivityLog';
 import { AddOns } from './collections/AddOns';
+import { Batches } from './collections/Batches';
 import { Customers } from './collections/Customers';
+import { FoodSafetyRecords } from './collections/FoodSafetyRecords';
 import { LoginTokens } from './collections/LoginTokens';
 import { Meals } from './collections/Meals';
 import { Orders } from './collections/Orders';
 import { Users } from './collections/Users';
 import { DeliverySettings } from './globals/DeliverySettings';
+import { FoodSafetySettings } from './globals/FoodSafetySettings';
 import { KitchenSettings } from './globals/KitchenSettings';
 import { PackSettings } from './globals/PackSettings';
 
@@ -33,8 +36,8 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
   },
-  collections: [Orders, Customers, Meals, AddOns, Users, ActivityLog, LoginTokens],
-  globals: [PackSettings, DeliverySettings, KitchenSettings],
+  collections: [Orders, Customers, Meals, AddOns, FoodSafetyRecords, Batches, Users, ActivityLog, LoginTokens],
+  globals: [PackSettings, DeliverySettings, KitchenSettings, FoodSafetySettings],
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),

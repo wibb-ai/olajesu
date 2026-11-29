@@ -98,6 +98,7 @@ function Footer() {
             <b style={{ color: 'var(--ink)' }}>OlaJesu</b>
             <Link href="/#menu">Meal prep menu</Link>
             <Link href="/catering">Catering for events</Link>
+            <Link href="/allergens">Allergens</Link>
           </div>
           <div className={s.footerLinks}>
             <b style={{ color: 'var(--ink)' }}>Contact</b>

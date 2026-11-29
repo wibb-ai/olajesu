@@ -71,6 +71,8 @@ export interface Config {
     customers: Customer;
     meals: Meal;
     'add-ons': AddOn;
+    'food-safety-records': FoodSafetyRecord;
+    batches: Batch;
     users: User;
     'activity-log': ActivityLog;
     'login-tokens': LoginToken;
@@ -85,6 +87,8 @@ export interface Config {
     customers: CustomersSelect<false> | CustomersSelect<true>;
     meals: MealsSelect<false> | MealsSelect<true>;
     'add-ons': AddOnsSelect<false> | AddOnsSelect<true>;
+    'food-safety-records': FoodSafetyRecordsSelect<false> | FoodSafetyRecordsSelect<true>;
+    batches: BatchesSelect<false> | BatchesSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'activity-log': ActivityLogSelect<false> | ActivityLogSelect<true>;
     'login-tokens': LoginTokensSelect<false> | LoginTokensSelect<true>;
@@ -101,11 +105,13 @@ export interface Config {
     'pack-settings': PackSetting;
     'delivery-settings': DeliverySetting;
     'kitchen-settings': KitchenSetting;
+    'food-safety-settings': FoodSafetySetting;
   };
   globalsSelect: {
     'pack-settings': PackSettingsSelect<false> | PackSettingsSelect<true>;
     'delivery-settings': DeliverySettingsSelect<false> | DeliverySettingsSelect<true>;
     'kitchen-settings': KitchenSettingsSelect<false> | KitchenSettingsSelect<true>;
+    'food-safety-settings': FoodSafetySettingsSelect<false> | FoodSafetySettingsSelect<true>;
   };
   locale: null;
   widgets: {
@@ -482,6 +488,82 @@ export interface AddOn {
   createdAt: string;
 }
 /**
+ * Added from the kitchen Checks screen. For an inspector, open the printable diary from the dashboard home.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "food-safety-records".
+ */
+export interface FoodSafetyRecord {
+  id: number;
+  kind:
+    | 'unit-temp'
+    | 'cooking'
+    | 'cooling'
+    | 'delivery-temp'
+    | 'goods-in'
+    | 'opening'
+    | 'closing'
+    | 'cleaning'
+    | 'probe'
+    | 'pest'
+    | 'problem'
+    | 'review';
+  /**
+   * The UK date it was recorded (YYYY-MM-DD).
+   */
+  day: string;
+  summary: string;
+  outcome: 'ok' | 'warning' | 'problem';
+  reason?: string | null;
+  action?: string | null;
+  note?: string | null;
+  recordedBy: number | User;
+  /**
+   * The earlier record this one fixes.
+   */
+  corrects?: (number | null) | FoodSafetyRecord;
+  unit?: string | null;
+  slot?: ('opening' | 'closing' | 'leaving' | 'last-drop') | null;
+  reading?: number | null;
+  reading2?: number | null;
+  minutes?: number | null;
+  batch?: (number | null) | Batch;
+  supplier?: string | null;
+  item?: string | null;
+  goodsType?: ('chilled' | 'frozen' | 'ambient') | null;
+  packagingOk?: boolean | null;
+  found?: boolean | null;
+  checklist?:
+    | {
+        item?: string | null;
+        done?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Started from the kitchen Cook screen. Its temperatures are in the Food safety records.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "batches".
+ */
+export interface Batch {
+  id: number;
+  /**
+   * e.g. "Jollof Rice, 4 Dec, batch 12".
+   */
+  label: string;
+  meal: number | Meal;
+  mealName: string;
+  day: string;
+  useBy: string;
+  recordedBy: number | User;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "activity-log".
  */
@@ -549,6 +631,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'add-ons';
         value: number | AddOn;
+      } | null)
+    | ({
+        relationTo: 'food-safety-records';
+        value: number | FoodSafetyRecord;
+      } | null)
+    | ({
+        relationTo: 'batches';
+        value: number | Batch;
       } | null)
     | ({
         relationTo: 'users';
@@ -735,6 +825,55 @@ export interface AddOnsSelect<T extends boolean = true> {
       };
   status?: T;
   sortOrder?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "food-safety-records_select".
+ */
+export interface FoodSafetyRecordsSelect<T extends boolean = true> {
+  kind?: T;
+  day?: T;
+  summary?: T;
+  outcome?: T;
+  reason?: T;
+  action?: T;
+  note?: T;
+  recordedBy?: T;
+  corrects?: T;
+  unit?: T;
+  slot?: T;
+  reading?: T;
+  reading2?: T;
+  minutes?: T;
+  batch?: T;
+  supplier?: T;
+  item?: T;
+  goodsType?: T;
+  packagingOk?: T;
+  found?: T;
+  checklist?:
+    | T
+    | {
+        item?: T;
+        done?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "batches_select".
+ */
+export interface BatchesSelect<T extends boolean = true> {
+  label?: T;
+  meal?: T;
+  mealName?: T;
+  day?: T;
+  useBy?: T;
+  recordedBy?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -953,6 +1092,94 @@ export interface KitchenSetting {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "food-safety-settings".
+ */
+export interface FoodSafetySetting {
+  id: number;
+  /**
+   * Days the kitchen is open. Opening and closing checks, fridge temperatures and cleaning are due on these days.
+   */
+  kitchenDays?: ('1' | '2' | '3' | '4' | '5' | '6' | '0')[] | null;
+  /**
+   * Each one gets an opening and a closing temperature on Kitchen days. Untick "In use" rather than removing one, so its old readings keep their name.
+   */
+  units?:
+    | {
+        name: string;
+        kind: 'fridge' | 'freezer';
+        inUse?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * The usual UK limits are filled in. Readings past a warning show amber; past a limit they are a Problem, need what was done, and email the Kitchen inbox.
+   */
+  limits: {
+    /**
+     * Warning above this.
+     */
+    fridgeTarget: number;
+    /**
+     * Problem above this. The legal limit is 8°C.
+     */
+    fridgeMax: number;
+    /**
+     * Warning above this.
+     */
+    freezerTarget: number;
+    /**
+     * Problem above this.
+     */
+    freezerMax: number;
+    /**
+     * Probe the centre of each Batch.
+     */
+    cookMin: number;
+    coolMinutes: number;
+    /**
+     * Temperature when it goes in.
+     */
+    coolMax: number;
+    /**
+     * Leaving the kitchen and at the last drop.
+     */
+    deliveryMax: number;
+    chilledInMax: number;
+    frozenInMax: number;
+  };
+  /**
+   * Ticked once at the start of each Kitchen day.
+   */
+  openingChecks?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Ticked once at the end of each Kitchen day.
+   */
+  closingChecks?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Daily cleaning belongs in the closing checks. List the weekly and monthly jobs here; each shows as due when it has not been done for 7 or 31 days.
+   */
+  cleaningTasks?:
+    | {
+        text: string;
+        every: 'daily' | 'weekly' | 'monthly';
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "pack-settings_select".
  */
 export interface PackSettingsSelect<T extends boolean = true> {
@@ -1019,6 +1246,57 @@ export interface KitchenSettingsSelect<T extends boolean = true> {
   kitchenInbox?: T;
   emailEachOrder?: T;
   kitchenNote?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "food-safety-settings_select".
+ */
+export interface FoodSafetySettingsSelect<T extends boolean = true> {
+  kitchenDays?: T;
+  units?:
+    | T
+    | {
+        name?: T;
+        kind?: T;
+        inUse?: T;
+        id?: T;
+      };
+  limits?:
+    | T
+    | {
+        fridgeTarget?: T;
+        fridgeMax?: T;
+        freezerTarget?: T;
+        freezerMax?: T;
+        cookMin?: T;
+        coolMinutes?: T;
+        coolMax?: T;
+        deliveryMax?: T;
+        chilledInMax?: T;
+        frozenInMax?: T;
+      };
+  openingChecks?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  closingChecks?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  cleaningTasks?:
+    | T
+    | {
+        text?: T;
+        every?: T;
+        id?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

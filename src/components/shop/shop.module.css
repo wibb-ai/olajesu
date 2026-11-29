@@ -1084,3 +1084,122 @@
     font-size: 14px;
   }
 }
+
+/* Allergen table: scrolls sideways inside its box on a phone, first column stays put. */
+.allergenScroll {
+  overflow-x: auto;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+.allergenTable {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+}
+
+.allergenTable th,
+.allergenTable td {
+  border-bottom: 1px solid var(--border);
+  padding: 8px 6px;
+  text-align: center;
+}
+
+.allergenTable tbody th,
+.allergenTable thead th:first-child {
+  position: sticky;
+  left: 0;
+  background: var(--white);
+  text-align: left;
+  font-weight: 800;
+  min-width: 140px;
+  padding-left: 12px;
+  border-right: 1px solid var(--border);
+}
+
+.allergenTable tbody th a {
+  color: var(--ink);
+}
+
+.allergenHead {
+  vertical-align: bottom;
+  height: 132px;
+  width: 34px;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.allergenHead span {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  white-space: nowrap;
+}
+
+.allergenYes {
+  color: var(--jollof);
+  font-size: 16px;
+  background: #fbeadf;
+}
+
+.allergenMay {
+  text-align: left !important;
+  min-width: 140px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* Food safety records */
+.ok {
+  color: var(--green);
+}
+
+.warnText {
+  color: #9a5b00;
+}
+
+.problemText {
+  color: #b3261e;
+}
+
+.diary {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 12px;
+}
+
+.diary th,
+.diary td {
+  border-bottom: 1px solid var(--border);
+  padding: 6px;
+  text-align: left;
+  vertical-align: top;
+}
+
+@media print {
+  .page {
+    padding-bottom: 0;
+    background: #fff;
+  }
+
+  .header,
+  .footer,
+  .basketBar,
+  .strip,
+  .noPrint {
+    display: none !important;
+  }
+
+  .allergenScroll {
+    overflow: visible;
+    border: none;
+  }
+
+  .allergenTable {
+    font-size: 10px;
+  }
+
+  .allergenTable tbody th {
+    position: static;
+  }
+}
