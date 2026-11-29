@@ -4,6 +4,7 @@ import { getPayload } from 'payload';
 import { kindLabel } from '../../../../lib/foodSafety';
 import { recordsBetween } from '../../../../lib/foodSafetyServer';
 import { currentStaff } from '../../../../lib/staff';
+import { teamWithStatus } from '../../../../lib/trainingServer';
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const cell = (v: unknown) => {
@@ -41,7 +42,14 @@ export async function GET(request: Request) {
       corrected.has(r.id) ? 'yes' : '',
     ]),
   ];
-  const csv = rows.map(r => r.map(cell).join(',')).join('\r\n');
+  // Staff training as of today, after the records.
+  const team = await teamWithStatus(payload, { activeOnly: true });
+  const all: unknown[][] = rows;
+  if (team.length) {
+    all.push([], ['Staff training (as of today)'], ['Name', ...team[0].status.map(i => i.label)]);
+    for (const p of team) all.push([p.name, ...p.status.map(i => i.detail)]);
+  }
+  const csv = all.map(r => r.map(cell).join(',')).join('\r\n');
   return new Response(`﻿${csv}`, {
     headers: {
       'Content-Type': 'text/csv; charset=utf-8',

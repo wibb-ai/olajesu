@@ -6,6 +6,7 @@ import s from '../../../../components/shop/shop.module.css';
 import { isKitchenDay, kindLabel } from '../../../../lib/foodSafety';
 import { diary } from '../../../../lib/foodSafetyServer';
 import { londonToday } from '../../../../lib/staff';
+import { teamWithStatus } from '../../../../lib/trainingServer';
 import { longDay, requireStaff } from '../shared';
 
 type Props = { searchParams: Promise<{ from?: string; to?: string }> };
@@ -29,7 +30,7 @@ export default async function Records({ searchParams }: Props) {
   let from = q.from && DAY.test(q.from) ? q.from : back(to, 27);
   if (from > to) from = to;
   if (from < back(to, 366)) from = back(to, 366);
-  const { rules, days, corrected } = await diary(payload, from, to);
+  const [{ rules, days, corrected }, team] = await Promise.all([diary(payload, from, to), teamWithStatus(payload, { activeOnly: true })]);
   const all = days.flatMap(d => d.records);
   const problems = all.filter(r => r.outcome === 'problem').length;
   const missed = days.filter(d => d.past).reduce((n, d) => n + d.missed.length, 0);
@@ -66,7 +67,43 @@ export default async function Records({ searchParams }: Props) {
         <Link className={s.smallPillLight} style={{ fontSize: 12, padding: '10px 14px', textDecoration: 'none' }} href="/admin/globals/food-safety-settings">
           Settings
         </Link>
+        <Link className={s.smallPillLight} style={{ fontSize: 12, padding: '10px 14px', textDecoration: 'none' }} href="/kitchen/team">
+          Kitchen team
+        </Link>
       </div>
+
+      <section className={s.panel} style={{ breakInside: 'avoid' }}>
+        <h2 className={s.panelTitle} style={{ fontSize: 17 }}>
+          Staff training <span className={s.subtle}>as of today</span>
+        </h2>
+        {!team.length && <p className={s.subtle}>No one on the Kitchen team yet.</p>}
+        {team.length > 0 && (
+          <div style={{ overflowX: 'auto' }}>
+            <table className={s.diary}>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  {team[0].status.map(i => (
+                    <th key={i.key}>{i.label}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {team.map(p => (
+                  <tr key={p.id}>
+                    <td style={{ fontWeight: 700 }}>{p.name}</td>
+                    {p.status.map(i => (
+                      <td key={i.key} className={i.state === 'ok' ? s.ok : i.state === 'expired' ? s.problemText : s.warnText}>
+                        {i.detail}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
 
       {!days.length && <div className={s.empty}>No records in these dates.</div>}
       {days.map(d => (

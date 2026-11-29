@@ -8,9 +8,11 @@ import { AddOns } from './collections/AddOns';
 import { Batches } from './collections/Batches';
 import { Customers } from './collections/Customers';
 import { FoodSafetyRecords } from './collections/FoodSafetyRecords';
+import { KitchenTeam } from './collections/KitchenTeam';
 import { LoginTokens } from './collections/LoginTokens';
 import { Meals } from './collections/Meals';
 import { Orders } from './collections/Orders';
+import { TrainingRecords } from './collections/TrainingRecords';
 import { Users } from './collections/Users';
 import { DeliverySettings } from './globals/DeliverySettings';
 import { FoodSafetySettings } from './globals/FoodSafetySettings';
@@ -36,7 +38,7 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
   },
-  collections: [Orders, Customers, Meals, AddOns, FoodSafetyRecords, Batches, Users, ActivityLog, LoginTokens],
+  collections: [Orders, Customers, Meals, AddOns, FoodSafetyRecords, Batches, KitchenTeam, TrainingRecords, Users, ActivityLog, LoginTokens],
   globals: [PackSettings, DeliverySettings, KitchenSettings, FoodSafetySettings],
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {

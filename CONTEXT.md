@@ -93,5 +93,14 @@ A Food safety record that fixes a mistake in an earlier one, pointing to it. The
 **4-weekly review**
 The Master admin's sign-off, at least every 4 weeks, that the Food safety records were kept and the Problems dealt with.
 
+**Kitchen team**
+Everyone who works with the food, with or without a staff login (e.g. a helper at a big cook). Each person has Training records. People are switched off, never removed, so their records stay.
+
+**Training record**
+A dated record of a Kitchen team member's training or health clearance: a food hygiene certificate, allergen awareness training, the induction, other training, or Fitness to work. Certificates carry a renewal date (3 years by default) and the Master admin confirms seeing the original. Never deleted; a renewal is a new record.
+
+**Fitness to work**
+A Kitchen team member's clearance to handle food: declared on starting, and again on returning after illness, once 48 hours free of vomiting or diarrhoea. Only the clearance and its dates are kept, never symptoms or a diagnosis.
+
 **Activity log**
 The record of who did each sensitive action in the Admin Dashboard, and when: price changes, Meal availability, Allergen checks, Refunds, kitchen cancellations, Account deletions and staff changes. Staff are switched off, never deleted, so their name stays on it.

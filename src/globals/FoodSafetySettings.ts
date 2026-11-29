@@ -2,6 +2,7 @@ import type { Field, GlobalConfig } from 'payload';
 
 import { isMasterAdmin, isStaff } from '../access/roles';
 import { logActivity } from '../lib/activity';
+import { DEFAULT_INDUCTION } from '../lib/training';
 import { DEFAULT_CLEANING, DEFAULT_CLOSING, DEFAULT_LIMITS, DEFAULT_OPENING, DEFAULT_RULES } from '../lib/foodSafety';
 import { WEEKDAYS } from './DeliverySettings';
 
@@ -106,6 +107,7 @@ export const FoodSafetySettings: GlobalConfig = {
     },
     checklist('openingChecks', 'Opening checks', DEFAULT_OPENING, 'Ticked once at the start of each Kitchen day.'),
     checklist('closingChecks', 'Closing checks', DEFAULT_CLOSING, 'Ticked once at the end of each Kitchen day.'),
+    checklist('inductionChecks', 'Induction checklist', DEFAULT_INDUCTION, 'What the Master admin goes through with each new Kitchen team member, ticked on the Team screen.'),
     {
       name: 'cleaningTasks',
       type: 'array',

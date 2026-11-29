@@ -41,8 +41,8 @@ export async function getFoodSafetyRules(payload: Payload): Promise<FoodSafetyRu
       chilledInMax: num(l.chilledInMax, L.chilledInMax),
       frozenInMax: num(l.frozenInMax, L.frozenInMax),
     },
-    openingChecks: s.openingChecks ? s.openingChecks.map(c => c.text) : DEFAULT_RULES.openingChecks,
-    closingChecks: s.closingChecks ? s.closingChecks.map(c => c.text) : DEFAULT_RULES.closingChecks,
+    openingChecks: s.openingChecks?.length ? s.openingChecks.map(c => c.text) : DEFAULT_RULES.openingChecks,
+    closingChecks: s.closingChecks?.length ? s.closingChecks.map(c => c.text) : DEFAULT_RULES.closingChecks,
     cleaningTasks: s.cleaningTasks ? s.cleaningTasks.map(t => ({ text: t.text, every: t.every })) : DEFAULT_RULES.cleaningTasks,
   };
 }

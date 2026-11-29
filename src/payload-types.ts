@@ -73,6 +73,8 @@ export interface Config {
     'add-ons': AddOn;
     'food-safety-records': FoodSafetyRecord;
     batches: Batch;
+    'kitchen-team': KitchenTeam;
+    'training-records': TrainingRecord;
     users: User;
     'activity-log': ActivityLog;
     'login-tokens': LoginToken;
@@ -81,7 +83,11 @@ export interface Config {
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
   };
-  collectionsJoins: {};
+  collectionsJoins: {
+    'kitchen-team': {
+      training: 'training-records';
+    };
+  };
   collectionsSelect: {
     orders: OrdersSelect<false> | OrdersSelect<true>;
     customers: CustomersSelect<false> | CustomersSelect<true>;
@@ -89,6 +95,8 @@ export interface Config {
     'add-ons': AddOnsSelect<false> | AddOnsSelect<true>;
     'food-safety-records': FoodSafetyRecordsSelect<false> | FoodSafetyRecordsSelect<true>;
     batches: BatchesSelect<false> | BatchesSelect<true>;
+    'kitchen-team': KitchenTeamSelect<false> | KitchenTeamSelect<true>;
+    'training-records': TrainingRecordsSelect<false> | TrainingRecordsSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'activity-log': ActivityLogSelect<false> | ActivityLogSelect<true>;
     'login-tokens': LoginTokensSelect<false> | LoginTokensSelect<true>;
@@ -564,6 +572,71 @@ export interface Batch {
   createdAt: string;
 }
 /**
+ * Record training on the kitchen Team screen (/kitchen/team). Untick "Still working here" rather than removing anyone.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "kitchen-team".
+ */
+export interface KitchenTeam {
+  id: number;
+  name: string;
+  startDate?: string | null;
+  /**
+   * Optional. Lets them see their own training on the Checks screen.
+   */
+  login?: (number | null) | User;
+  active?: boolean | null;
+  training?: {
+    docs?: (number | TrainingRecord)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Never deleted. For a renewal, add a new record. Health details are never kept here, only whether someone is fit to work.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "training-records".
+ */
+export interface TrainingRecord {
+  id: number;
+  person: number | KitchenTeam;
+  kind: 'food-hygiene' | 'allergen' | 'induction' | 'other' | 'fit-to-work' | 'return-to-work';
+  /**
+   * The date passed, done or cleared.
+   */
+  date: string;
+  title?: string | null;
+  provider?: string | null;
+  certificateNumber?: string | null;
+  /**
+   * 3 years after the date passed for certificates, unless set.
+   */
+  renewBy?: string | null;
+  /**
+   * Keep the paper copy in the kitchen folder.
+   */
+  seenOriginal?: boolean | null;
+  checklist?:
+    | {
+        item?: string | null;
+        done?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  fit?: boolean | null;
+  symptomFree48h?: boolean | null;
+  /**
+   * Never write symptoms or a diagnosis here.
+   */
+  note?: string | null;
+  recordedBy?: (number | null) | User;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "activity-log".
  */
@@ -639,6 +712,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'batches';
         value: number | Batch;
+      } | null)
+    | ({
+        relationTo: 'kitchen-team';
+        value: number | KitchenTeam;
+      } | null)
+    | ({
+        relationTo: 'training-records';
+        value: number | TrainingRecord;
       } | null)
     | ({
         relationTo: 'users';
@@ -873,6 +954,46 @@ export interface BatchesSelect<T extends boolean = true> {
   mealName?: T;
   day?: T;
   useBy?: T;
+  recordedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "kitchen-team_select".
+ */
+export interface KitchenTeamSelect<T extends boolean = true> {
+  name?: T;
+  startDate?: T;
+  login?: T;
+  active?: T;
+  training?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "training-records_select".
+ */
+export interface TrainingRecordsSelect<T extends boolean = true> {
+  person?: T;
+  kind?: T;
+  date?: T;
+  title?: T;
+  provider?: T;
+  certificateNumber?: T;
+  renewBy?: T;
+  seenOriginal?: T;
+  checklist?:
+    | T
+    | {
+        item?: T;
+        done?: T;
+        id?: T;
+      };
+  fit?: T;
+  symptomFree48h?: T;
+  note?: T;
   recordedBy?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -1166,6 +1287,15 @@ export interface FoodSafetySetting {
       }[]
     | null;
   /**
+   * What the Master admin goes through with each new Kitchen team member, ticked on the Team screen.
+   */
+  inductionChecks?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
    * Daily cleaning belongs in the closing checks. List the weekly and monthly jobs here; each shows as due when it has not been done for 7 or 31 days.
    */
   cleaningTasks?:
@@ -1285,6 +1415,12 @@ export interface FoodSafetySettingsSelect<T extends boolean = true> {
         id?: T;
       };
   closingChecks?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  inductionChecks?:
     | T
     | {
         text?: T;

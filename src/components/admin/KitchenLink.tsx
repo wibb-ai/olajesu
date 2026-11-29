@@ -19,11 +19,14 @@ export default function KitchenLink() {
       <div style={{ ...box, background: '#EDE6D3', color: '#1a1a1a' }}>
         <div>
           <div style={{ fontWeight: 700, fontSize: 16 }}>Food safety records</div>
-          <div style={{ opacity: 0.8, fontSize: 13 }}>The diary for inspectors: readings, checks, Problems and missed checks, to print or download.</div>
+          <div style={{ opacity: 0.8, fontSize: 13 }}>The diary for inspectors: readings, checks, Problems, missed checks and staff training, to print or download.</div>
         </div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <a href="/kitchen/records" style={{ ...pill, background: '#1B4332', color: '#fff' }}>
             Open the records →
+          </a>
+          <a href="/kitchen/team" style={{ ...pill, background: '#fff', color: '#1B4332' }}>
+            Kitchen team
           </a>
           <Link href="/admin/globals/food-safety-settings" style={{ ...pill, background: '#fff', color: '#1B4332' }}>
             Settings
