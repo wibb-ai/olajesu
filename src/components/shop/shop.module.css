@@ -1203,3 +1203,36 @@
     position: static;
   }
 }
+
+/* Help, Terms and Privacy */
+.doc {
+  margin: 0 0 24px;
+  font-size: 15px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.doc p {
+  margin: 0 0 10px;
+}
+.doc ul {
+  margin: 0 0 10px;
+  padding-left: 20px;
+}
+.doc li {
+  margin-bottom: 4px;
+}
+.docSub {
+  font-size: 15px;
+  margin: 14px 0 6px;
+}
+.faq {
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+  padding: 12px 0;
+}
+.faq summary {
+  font-weight: 700;
+  cursor: pointer;
+}
+.faq[open] summary {
+  margin-bottom: 8px;
+}

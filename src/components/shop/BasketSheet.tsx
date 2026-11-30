@@ -1,5 +1,7 @@
 'use client';
 
+import Link from 'next/link';
+
 import { describeChoice, gbp, singlesPrice } from '../../lib/basket';
 import { shortCutoffLabel, shortDateLabel } from '../../lib/delivery';
 import { useShop } from './basketStore';
@@ -166,7 +168,8 @@ export function BasketSheet() {
           {shop.checkingOut ? 'Opening secure payment…' : `Checkout · ${gbp(shop.totalPence)}`}
         </button>
         <p className={s.subtle} style={{ margin: 0, fontSize: 11, textAlign: 'center' }}>
-          Secure card payment by Stripe. You can cancel for a full refund until the order cut-off.
+          Secure card payment by Stripe. You can cancel for a full refund until the order cut-off. By paying you agree to our <Link href="/terms">Terms</Link>; see how we
+          use your details in our <Link href="/privacy">Privacy notice</Link>.
         </p>
       </div>
     </Sheet>

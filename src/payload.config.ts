@@ -18,6 +18,7 @@ import { DeliverySettings } from './globals/DeliverySettings';
 import { FoodSafetySettings } from './globals/FoodSafetySettings';
 import { KitchenSettings } from './globals/KitchenSettings';
 import { PackSettings } from './globals/PackSettings';
+import { SitePages } from './globals/SitePages';
 
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
@@ -39,7 +40,7 @@ export default buildConfig({
     },
   },
   collections: [Orders, Customers, Meals, AddOns, FoodSafetyRecords, Batches, KitchenTeam, TrainingRecords, Users, ActivityLog, LoginTokens],
-  globals: [PackSettings, DeliverySettings, KitchenSettings, FoodSafetySettings],
+  globals: [PackSettings, DeliverySettings, KitchenSettings, FoodSafetySettings, SitePages],
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),

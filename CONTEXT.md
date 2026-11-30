@@ -69,6 +69,15 @@ A single-use link emailed to a Customer that signs them in to their Account. Exp
 **Marketing consent**
 A Customer's recorded, opt-in agreement (separate, unticked by default) to receive marketing emails. Order emails never need it.
 
+**Terms**
+The agreement a Customer accepts by paying for an Order. The version showing when the Order was placed applies to it.
+
+**Privacy notice**
+What personal data OlaJesu keeps, why, who it is shared with, for how long, and the Customer's rights. Lists every cookie the site sets.
+
+**Business details**
+The company's registered name, company number, registered office and ICO registration number, shown in the Terms and Privacy notice. A line needing a detail not yet entered is hidden rather than shown half-written.
+
 **Admin Dashboard**
 Where OlaJesu staff manage Orders, Meals, Packs and prices. Prices and the menu are changed here, not in code.
 

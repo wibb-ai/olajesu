@@ -114,12 +114,14 @@ export interface Config {
     'delivery-settings': DeliverySetting;
     'kitchen-settings': KitchenSetting;
     'food-safety-settings': FoodSafetySetting;
+    'site-pages': SitePage;
   };
   globalsSelect: {
     'pack-settings': PackSettingsSelect<false> | PackSettingsSelect<true>;
     'delivery-settings': DeliverySettingsSelect<false> | DeliverySettingsSelect<true>;
     'kitchen-settings': KitchenSettingsSelect<false> | KitchenSettingsSelect<true>;
     'food-safety-settings': FoodSafetySettingsSelect<false> | FoodSafetySettingsSelect<true>;
+    'site-pages': SitePagesSelect<false> | SitePagesSelect<true>;
   };
   locale: null;
   widgets: {
@@ -1310,6 +1312,62 @@ export interface FoodSafetySetting {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-pages".
+ */
+export interface SitePage {
+  id: number;
+  /**
+   * Shown in the Terms, the Privacy notice and the footer. Find them on your Companies House and ICO certificates.
+   */
+  business?: {
+    /**
+     * Exactly as registered, e.g. "OlaJesu Kitchen Ltd".
+     */
+    company?: string | null;
+    companyNumber?: string | null;
+    registeredAddress?: string | null;
+    /**
+     * From your data protection fee certificate, e.g. ZA123456.
+     */
+    ico?: string | null;
+  };
+  /**
+   * Delivery areas, fees, days and Cut-offs are added below these from the Delivery settings, so they never go out of date. Separate paragraphs with a blank line. Start lines with "- " for a list. {company}, {companyNumber}, {registeredAddress}, {ico}, {email} and {kitchenAddress} fill in from the business details; a paragraph is hidden until its details are entered.
+   */
+  help?:
+    | {
+        question: string;
+        answer: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Separate paragraphs with a blank line. Start lines with "- " for a list. {company}, {companyNumber}, {registeredAddress}, {ico}, {email} and {kitchenAddress} fill in from the business details; a paragraph is hidden until its details are entered.
+   */
+  terms?:
+    | {
+        heading: string;
+        body: string;
+        id?: string | null;
+      }[]
+    | null;
+  termsUpdated?: string | null;
+  /**
+   * Separate paragraphs with a blank line. Start lines with "- " for a list. {company}, {companyNumber}, {registeredAddress}, {ico}, {email} and {kitchenAddress} fill in from the business details; a paragraph is hidden until its details are entered.
+   */
+  privacy?:
+    | {
+        heading: string;
+        body: string;
+        id?: string | null;
+      }[]
+    | null;
+  privacyUpdated?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "pack-settings_select".
  */
 export interface PackSettingsSelect<T extends boolean = true> {
@@ -1433,6 +1491,46 @@ export interface FoodSafetySettingsSelect<T extends boolean = true> {
         every?: T;
         id?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-pages_select".
+ */
+export interface SitePagesSelect<T extends boolean = true> {
+  business?:
+    | T
+    | {
+        company?: T;
+        companyNumber?: T;
+        registeredAddress?: T;
+        ico?: T;
+      };
+  help?:
+    | T
+    | {
+        question?: T;
+        answer?: T;
+        id?: T;
+      };
+  terms?:
+    | T
+    | {
+        heading?: T;
+        body?: T;
+        id?: T;
+      };
+  termsUpdated?: T;
+  privacy?:
+    | T
+    | {
+        heading?: T;
+        body?: T;
+        id?: T;
+      };
+  privacyUpdated?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

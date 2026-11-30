@@ -99,6 +99,7 @@ function Footer() {
             <Link href="/#menu">Meal prep menu</Link>
             <Link href="/catering">Catering for events</Link>
             <Link href="/allergens">Allergens</Link>
+            <Link href="/help">Help</Link>
           </div>
           <div className={s.footerLinks}>
             <b style={{ color: 'var(--ink)' }}>Contact</b>
@@ -115,7 +116,10 @@ function Footer() {
         </div>
         <div className={s.footerBase}>
           <span>© {YEAR} OlaJesu</span>
-          <span>Business details, hygiene rating, Terms and Privacy to come before launch.</span>
+          <span style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
+            <Link href="/terms">Terms</Link>
+            <Link href="/privacy">Privacy</Link>
+          </span>
         </div>
       </div>
     </footer>

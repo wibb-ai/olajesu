@@ -10,6 +10,7 @@ import * as migration_20261126_214052_refunds from './20261126_214052_refunds';
 import * as migration_20261127_005924_delivery_settings from './20261127_005924_delivery_settings';
 import * as migration_20261129_202842_food_safety from './20261129_202842_food_safety';
 import * as migration_20261129_212657_staff_training from './20261129_212657_staff_training';
+import * as migration_20261130_133723_help_terms_privacy from './20261130_133723_help_terms_privacy';
 
 export const migrations = [
   {
@@ -70,6 +71,11 @@ export const migrations = [
   {
     up: migration_20261129_212657_staff_training.up,
     down: migration_20261129_212657_staff_training.down,
-    name: '20261129_212657_staff_training'
+    name: '20261129_212657_staff_training',
+  },
+  {
+    up: migration_20261130_133723_help_terms_privacy.up,
+    down: migration_20261130_133723_help_terms_privacy.down,
+    name: '20261130_133723_help_terms_privacy'
   },
 ];
