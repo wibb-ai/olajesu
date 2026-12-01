@@ -6,6 +6,7 @@ import { ShopHome } from '../../components/shop/ShopHome';
 import { ShopShell } from '../../components/shop/ShopShell';
 import { currentCustomer, summary } from '../../lib/account';
 import { loadShopDelivery } from '../../lib/deliverySettings';
+import { loadSitePages } from '../../lib/legalServer';
 import { getMenu } from '../../lib/menu';
 import { shopEnabled } from '../../lib/shop';
 
@@ -23,10 +24,10 @@ export default async function Home() {
   await connection();
   // Catering stays on the homepage in production until ordering goes live.
   if (!shopEnabled()) return <CateringPage />;
-  const [menu, customer] = await Promise.all([getMenu(), currentCustomer()]);
+  const [menu, customer, pages] = await Promise.all([getMenu(), currentCustomer(), loadSitePages()]);
   return (
     <ShopShell menu={menu} delivery={await loadShopDelivery()} account={summary(customer)}>
-      <ShopHome />
+      <ShopHome homepage={pages.homepage} />
     </ShopShell>
   );
 }

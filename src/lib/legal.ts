@@ -11,6 +11,8 @@
 export type Section = { heading: string; body: string };
 export type Faq = { question: string; answer: string };
 export type LegalDetails = { company: string; companyNumber: string; registeredAddress: string; ico: string; email: string; kitchenAddress: string };
+export type Review = { quote: string; name: string; source: string };
+export type Homepage = { story: string; reviews: Review[] };
 export type Block = { kind: 'p'; text: string } | { kind: 'ul'; items: string[] };
 
 /** The date the first drafts were written, shown until the Master admin changes a page. */

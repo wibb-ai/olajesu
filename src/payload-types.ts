@@ -1332,6 +1332,32 @@ export interface SitePage {
     ico?: string | null;
   };
   /**
+   * Each section stays hidden on the homepage until it has something in it.
+   */
+  homepage?: {
+    /**
+     * Who cooks, where the recipes come from, and why OlaJesu started. Separate paragraphs with a blank line.
+     */
+    story?: string | null;
+    /**
+     * Only real reviews from real customers, in their own words, with their permission to show them. Made-up or edited reviews are against the law.
+     */
+    reviews?:
+      | {
+          quote: string;
+          /**
+           * As the customer wants it shown, e.g. "Tola, Salford".
+           */
+          name: string;
+          /**
+           * Optional, e.g. "Google review" or "WhatsApp, with permission".
+           */
+          source?: string | null;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  /**
    * Delivery areas, fees, days and Cut-offs are added below these from the Delivery settings, so they never go out of date. Separate paragraphs with a blank line. Start lines with "- " for a list. {company}, {companyNumber}, {registeredAddress}, {ico}, {email} and {kitchenAddress} fill in from the business details; a paragraph is hidden until its details are entered.
    */
   help?:
@@ -1507,6 +1533,19 @@ export interface SitePagesSelect<T extends boolean = true> {
         companyNumber?: T;
         registeredAddress?: T;
         ico?: T;
+      };
+  homepage?:
+    | T
+    | {
+        story?: T;
+        reviews?:
+          | T
+          | {
+              quote?: T;
+              name?: T;
+              source?: T;
+              id?: T;
+            };
       };
   help?:
     | T

@@ -55,6 +55,28 @@ export const SitePages: GlobalConfig = {
       ],
     },
     {
+      name: 'homepage',
+      type: 'group',
+      label: 'Homepage: our story and reviews',
+      admin: { description: 'Each section stays hidden on the homepage until it has something in it.' },
+      fields: [
+        { name: 'story', type: 'textarea', label: 'Our story', maxLength: 1200, admin: { rows: 6, description: 'Who cooks, where the recipes come from, and why OlaJesu started. Separate paragraphs with a blank line.' } },
+        {
+          name: 'reviews',
+          type: 'array',
+          label: 'Customer reviews',
+          labels: { singular: 'Review', plural: 'Reviews' },
+          maxRows: 6,
+          admin: { description: 'Only real reviews from real customers, in their own words, with their permission to show them. Made-up or edited reviews are against the law.' },
+          fields: [
+            { name: 'quote', type: 'textarea', required: true, maxLength: 400, admin: { rows: 3 } },
+            { name: 'name', type: 'text', required: true, admin: { description: 'As the customer wants it shown, e.g. "Tola, Salford".' } },
+            { name: 'source', type: 'text', label: 'Where it was left', admin: { description: 'Optional, e.g. "Google review" or "WhatsApp, with permission".' } },
+          ],
+        },
+      ],
+    },
+    {
       name: 'help',
       type: 'array',
       label: 'Help: questions and answers',

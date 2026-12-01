@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 
 import { fromPrice, gbp, type MenuMeal } from '../../lib/basket';
 import { shortCutoffLabel } from '../../lib/delivery';
+import type { Homepage, Review } from '../../lib/legal';
 import { useShop } from './basketStore';
 import { PackSlots, PhotoBox } from './parts';
 import s from './shop.module.css';
@@ -17,7 +18,7 @@ const CATEGORIES = [
 const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
 
 /** The homepage is the shop (site-restructure ticket), in the A4 "Bold landing" design. */
-export function ShopHome() {
+export function ShopHome({ homepage }: { homepage: Homepage }) {
   useOldCateringLinks();
   useCancelledCheckout();
   return (
@@ -29,8 +30,8 @@ export function ShopHome() {
         <WaysToOrder />
         <MenuSection />
         <Standard />
-        <Story />
-        <Reviews />
+        {homepage.story && <Story story={homepage.story} />}
+        {homepage.reviews.length > 0 && <Reviews reviews={homepage.reviews} />}
         <Delivery />
       </div>
     </>
@@ -285,26 +286,29 @@ function Standard() {
   );
 }
 
-function Story() {
+/** The founder story from Admin > Help, Terms and Privacy; hidden until written. */
+function Story({ story }: { story: string }) {
   return (
     <section className={s.section}>
-      <div className={s.story}>
-        <div className={s.storyPhoto}>Photo: the kitchen (to come)</div>
-        <div>
-          <div className={s.eyebrow}>Meet the kitchen</div>
-          <h2 className={`${s.h2} ${s.upper}`}>Why Manchester trusts OlaJesu</h2>
-          <p className={s.body}>Our story is coming soon: who cooks, where the recipes come from, and why OlaJesu started.</p>
-          <blockquote className={s.quote}>&ldquo;Food that carries the flavour of home.&rdquo;</blockquote>
-          <button className={s.pillDark} onClick={() => scrollTo('ways')}>
-            Order now
-          </button>
-        </div>
+      <div className={s.storyText}>
+        <div className={s.eyebrow}>Meet the kitchen</div>
+        <h2 className={`${s.h2} ${s.upper}`}>Why Manchester trusts OlaJesu</h2>
+        {story.split(/\n\s*\n/).map((p, i) => (
+          <p key={i} className={s.body}>
+            {p.trim()}
+          </p>
+        ))}
+        <blockquote className={s.quote}>&ldquo;Food that carries the flavour of home.&rdquo;</blockquote>
+        <button className={s.pillDark} onClick={() => scrollTo('ways')}>
+          Order now
+        </button>
       </div>
     </section>
   );
 }
 
-function Reviews() {
+/** Real customer reviews entered in Admin; hidden until there is at least one. */
+function Reviews({ reviews }: { reviews: Review[] }) {
   return (
     <section className={`${s.section} ${s.center}`}>
       <div className={s.eyebrow}>Customer stories</div>
@@ -312,10 +316,14 @@ function Reviews() {
         Hear it from <span className={s.accentOrange}>our customers</span>
       </h2>
       <div className={s.reviews}>
-        {[1, 2, 3].map(n => (
-          <div key={n} className={s.review}>
-            Customer review {n} (to come)
-          </div>
+        {reviews.map((r, i) => (
+          <figure key={i} className={s.review}>
+            <blockquote>&ldquo;{r.quote}&rdquo;</blockquote>
+            <figcaption>
+              {r.name}
+              {r.source && <span className={s.subtle}> · {r.source}</span>}
+            </figcaption>
+          </figure>
         ))}
       </div>
     </section>

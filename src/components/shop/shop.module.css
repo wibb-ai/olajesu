@@ -1236,3 +1236,24 @@
 .faq[open] summary {
   margin-bottom: 8px;
 }
+
+/* Story and reviews from Admin */
+.storyText {
+  max-width: 680px;
+}
+.review blockquote {
+  margin: 0 0 12px;
+  font-family: Georgia, serif;
+  font-style: italic;
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--ink);
+  line-height: 1.5;
+}
+.review figcaption {
+  font-size: 13px;
+}
+.review {
+  flex-direction: column;
+  margin: 0;
+}

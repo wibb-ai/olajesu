@@ -2,9 +2,9 @@ import config from '@payload-config';
 import { getPayload, type Payload } from 'payload';
 
 import { businessConfig } from '../config/businessConfig';
-import { DEFAULT_HELP, DEFAULT_PRIVACY, DEFAULT_TERMS, DRAFT_UPDATED, missingDetails, type Faq, type LegalDetails, type Section } from './legal';
+import { DEFAULT_HELP, DEFAULT_PRIVACY, DEFAULT_TERMS, DRAFT_UPDATED, missingDetails, type Faq, type Homepage, type LegalDetails, type Section } from './legal';
 
-export type SitePagesContent = { details: LegalDetails; help: Faq[]; terms: Section[]; privacy: Section[]; termsUpdated: string; privacyUpdated: string; missing: string[] };
+export type SitePagesContent = { homepage: Homepage; details: LegalDetails; help: Faq[]; terms: Section[]; privacy: Section[]; termsUpdated: string; privacyUpdated: string; missing: string[] };
 
 /** The Help, Terms and Privacy wording and business details, falling back to the first drafts. */
 export async function getSitePages(payload: Payload): Promise<SitePagesContent> {
@@ -19,6 +19,10 @@ export async function getSitePages(payload: Payload): Promise<SitePagesContent> 
     kitchenAddress: businessConfig.contact.address.full,
   };
   return {
+    homepage: {
+      story: s?.homepage?.story?.trim() ?? '',
+      reviews: (s?.homepage?.reviews ?? []).map(r => ({ quote: r.quote, name: r.name, source: r.source ?? '' })),
+    },
     details,
     help: s?.help?.length ? s.help.map(h => ({ question: h.question, answer: h.answer })) : DEFAULT_HELP,
     terms: s?.terms?.length ? s.terms.map(t => ({ heading: t.heading, body: t.body })) : DEFAULT_TERMS,
