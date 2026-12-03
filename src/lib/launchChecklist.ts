@@ -35,7 +35,7 @@ export async function launchChecklist(payload: Payload, env = process.env.VERCEL
   ];
   if (live) vercel.push({ group: 'Vercel', label: 'Shop switched on (SHOP_ENABLED=true)', done: process.env.SHOP_ENABLED === 'true', fix: 'Set SHOP_ENABLED to true for Production, last of all.' });
 
-  const [pages, rules, kitchen, settings, team, mealsOnSale, mealsUnchecked, addOnsUnchecked, fs] = await Promise.all([
+  const [pages, rules, kitchen, settings, team, mealsOnSale, mealsUnchecked, addOnsUnchecked, fs, mealsAll] = await Promise.all([
     getSitePages(payload),
     getDeliveryRules(payload),
     payload.count({ collection: 'users', overrideAccess: true, where: { and: [{ role: { equals: 'kitchen' } }, { active: { not_equals: false } }] } }),
@@ -45,6 +45,7 @@ export async function launchChecklist(payload: Payload, env = process.env.VERCEL
     payload.count({ collection: 'meals', overrideAccess: true, where: { and: [{ status: { not_equals: 'hidden' } }, { 'allergenCheck.checkedAt': { exists: false } }] } }),
     payload.count({ collection: 'add-ons', overrideAccess: true, where: { and: [{ status: { not_equals: 'hidden' } }, { 'allergenCheck.checkedAt': { exists: false } }] } }),
     payload.findGlobal({ slug: 'food-safety-settings', overrideAccess: true, depth: 0 }).catch(() => null),
+    payload.count({ collection: 'meals', overrideAccess: true }),
   ]);
   const unchecked = mealsUnchecked.totalDocs + addOnsUnchecked.totalDocs;
 
@@ -64,7 +65,13 @@ export async function launchChecklist(payload: Payload, env = process.env.VERCEL
       href: '/admin/globals/delivery-settings',
     },
     { group: 'Admin', label: 'Kitchen inbox', done: !!settings?.kitchenInbox, fix: 'Set the address where kitchen emails and Customer replies go.', href: '/admin/globals/kitchen-settings' },
-    { group: 'Admin', label: 'Meals on the menu', done: mealsOnSale.totalDocs > 0, fix: 'Set at least one Meal to Available.', href: '/admin/collections/meals' },
+    {
+      group: 'Admin',
+      label: 'Meals on the menu',
+      done: mealsOnSale.totalDocs > 0,
+      fix: mealsAll.totalDocs ? 'Set at least one Meal to Available.' : 'There are no Meals yet. Load the starter menu, then check each Meal.',
+      href: mealsAll.totalDocs ? '/admin/collections/meals' : '/kitchen/starter-menu',
+    },
     {
       group: 'Admin',
       label: 'Allergen check on everything on the menu',
