@@ -1,0 +1,138 @@
+/* A kitchen ticket for a thermal receipt printer: black on white, no prices, sized to the roll. */
+
+.screen {
+  background: #e9e6df;
+  min-height: 100vh;
+  padding: 16px;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+.controls {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  max-width: 420px;
+  margin: 0 auto 14px;
+}
+
+.btn {
+  border: 0;
+  border-radius: 999px;
+  background: #1b4332;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  padding: 12px 20px;
+  cursor: pointer;
+}
+
+.chip {
+  border: 1px solid #bbb;
+  background: #fff;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 13px;
+  padding: 8px 12px;
+  cursor: pointer;
+  color: #111;
+}
+
+.chipOn {
+  background: #111;
+  border-color: #111;
+  color: #fff;
+}
+
+.back {
+  color: #333;
+  font-size: 14px;
+}
+
+.ticket {
+  background: #fff;
+  color: #000;
+  margin: 0 auto;
+  padding: 3mm;
+  font-size: 12px;
+  line-height: 1.35;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.15);
+}
+
+.w58 {
+  width: 58mm;
+}
+
+.w80 {
+  width: 80mm;
+  font-size: 13px;
+}
+
+.center {
+  text-align: center;
+}
+
+.brand {
+  font-weight: 800;
+  font-size: 1.1em;
+  letter-spacing: 1px;
+}
+
+.number {
+  font-size: 2em;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+  margin: 1mm 0;
+}
+
+.big {
+  font-size: 1.35em;
+  font-weight: 800;
+}
+
+.rule {
+  border: 0;
+  border-top: 1px dashed #000;
+  margin: 2mm 0;
+}
+
+.line {
+  font-weight: 700;
+  margin: 0 0 1mm;
+}
+
+.sub {
+  margin: 0 0 0 3mm;
+}
+
+.small {
+  font-size: 0.9em;
+}
+
+.box {
+  border: 1.5px solid #000;
+  padding: 1.5mm;
+  margin: 1.5mm 0;
+  font-weight: 700;
+}
+
+@media print {
+  @page {
+    margin: 0;
+  }
+
+  .screen {
+    background: #fff;
+    padding: 0;
+    min-height: 0;
+  }
+
+  .controls {
+    display: none;
+  }
+
+  .ticket {
+    box-shadow: none;
+    margin: 0;
+  }
+}

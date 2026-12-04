@@ -8,6 +8,7 @@ import type { BoardOrder } from '../../lib/kitchenBoard';
 import { nextStep, STEPS, type StepKey } from '../../lib/orderSteps';
 import s from '../shop/shop.module.css';
 import b from './board.module.css';
+import { openReceipt, PrintButton, receiptUrl, usePrintOnAccept } from './Receipt';
 
 const REFRESH_MS = 30_000;
 
@@ -37,6 +38,21 @@ export async function moveOrder(id: number, to: string) {
   if (!res) return 'No connection. Try again.';
   if (res.ok) return null;
   return ((await res.json().catch(() => ({}))) as { error?: string }).error ?? 'Something went wrong.';
+}
+
+/**
+ * Moves an Order on and, when it's being accepted and this device prints on Accept, prints its
+ * ticket. The ticket's tab is opened at the tap itself (browsers block tabs opened later) and
+ * pointed at the ticket once the move has worked.
+ */
+async function moveAndPrint(id: number, to: string, printOnAccept: boolean) {
+  const tab = to === 'accepted' && printOnAccept ? openReceipt() : null;
+  const err = await moveOrder(id, to);
+  if (tab) {
+    if (err) tab.close();
+    else tab.location.href = receiptUrl(id);
+  }
+  return err;
 }
 
 const cutoffText = (iso: string) => new Date(iso).toLocaleString('en-GB', { weekday: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Europe/London' });
@@ -113,6 +129,7 @@ function useNewOrderAlerts(newIds: number[]) {
 function OrderCard({ order, fresh, onMoved }: { order: BoardOrder; fresh: boolean; onMoved: () => void }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [printOnAccept] = usePrintOnAccept();
   const next = nextStep(order.status, order.collection ? 'collection' : 'delivery');
   const late = order.step === 'new' && order.cutoffPassed;
   return (
@@ -149,7 +166,7 @@ function OrderCard({ order, fresh, onMoved }: { order: BoardOrder; fresh: boolea
           onClick={async () => {
             setBusy(true);
             setError(null);
-            const err = await moveOrder(order.id, next.status);
+            const err = await moveAndPrint(order.id, next.status, printOnAccept);
             setBusy(false);
             if (err) setError(err);
             else onMoved();
@@ -157,6 +174,11 @@ function OrderCard({ order, fresh, onMoved }: { order: BoardOrder; fresh: boolea
         >
           {busy ? 'Moving…' : `${next.label} →`}
         </button>
+      )}
+      {order.step !== 'new' && (
+        <PrintButton id={order.id} className={s.linkBtn}>
+          Print ticket
+        </PrintButton>
       )}
       {error && (
         <div className={s.calloutWarn} role="alert" style={{ marginTop: 8, fontSize: 13 }}>
@@ -178,6 +200,7 @@ export type BoardProps = {
 export function Board({ orders, newIds }: BoardProps) {
   const router = useRouter();
   const { fresh, sound, toggleSound } = useNewOrderAlerts(newIds);
+  const [printOnAccept, setPrintOnAccept] = usePrintOnAccept();
   const [tab, setTab] = useState<StepKey>(() => (orders.some(o => o.step === 'new') ? 'new' : 'accepted'));
   const by = (k: StepKey) => orders.filter(o => o.step === k);
 
@@ -186,6 +209,9 @@ export function Board({ orders, newIds }: BoardProps) {
       <div className={b.toolbar}>
         <button className={sound ? s.chipOn : s.chip} onClick={toggleSound} aria-pressed={sound}>
           {sound ? 'Sound on for New Orders' : 'Turn on sound for New Orders'}
+        </button>
+        <button className={printOnAccept ? s.chipOn : s.chip} onClick={() => setPrintOnAccept(!printOnAccept)} aria-pressed={printOnAccept}>
+          {printOnAccept ? 'Prints a ticket on Accept' : 'Print a ticket on Accept: off'}
         </button>
         <span className={s.subtle} style={{ fontSize: 13 }}>
           Updates by itself every 30 seconds.
@@ -248,12 +274,13 @@ export function StartCookingAll({ date, accepted }: { date: string; accepted: nu
 /** The step buttons on an Order's own page: on to the next step, or back one after a mistake. */
 export function StepButtons({ id, next, back }: { id: number; next: { status: string; label: string } | null; back: { status: string; label: string } | null }) {
   const router = useRouter();
+  const [printOnAccept] = usePrintOnAccept();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const go = async (to: string) => {
     setBusy(true);
     setError(null);
-    const err = await moveOrder(id, to);
+    const err = await moveAndPrint(id, to, printOnAccept);
     setBusy(false);
     if (err) setError(err);
     else router.refresh();
@@ -266,6 +293,9 @@ export function StepButtons({ id, next, back }: { id: number; next: { status: st
             {busy ? 'Moving…' : `${next.label} →`}
           </button>
         )}
+        <PrintButton id={id} className={s.pill}>
+          Print ticket
+        </PrintButton>
         {back && (
           <button className={s.linkBtn} disabled={busy} onClick={() => go(back.status)}>
             {back.label}
