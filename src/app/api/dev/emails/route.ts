@@ -1,6 +1,6 @@
 import { inactivityEmail, linkEmail } from '../../../../lib/accountEmails';
 import { customerCancelledEmail, kitchenCancelledEmail, kitchenNoticeEmail, refundMadeEmail } from '../../../../lib/refundEmails';
-import { confirmationEmail, kitchenOrderEmail, listsEmail, statusEmail } from '../../../../lib/orderEmails';
+import { acceptedEmail, confirmationEmail, kitchenOrderEmail, listsEmail, statusEmail } from '../../../../lib/orderEmails';
 import type { OrderItem, OrderMeal } from '../../../../lib/orders';
 import type { Order } from '../../../../payload-types';
 
@@ -79,6 +79,7 @@ function build() {
     confirmation: confirmationEmail(order, { kitchenNote: null }, DELIVERY),
     'confirmation-collection': confirmationEmail(collecting, { kitchenNote: null }, DELIVERY),
     'confirmation-with-note': confirmationEmail(order, { kitchenNote: 'We’re closed from 24 to 27 December. Orders for 2 January open on Boxing Day.' }),
+    accepted: acceptedEmail({ ...order, status: 'accepted' }),
     'out-for-delivery': statusEmail({ ...order, status: 'out-for-delivery' }),
     'ready-to-collect': statusEmail({ ...collecting, status: 'ready' }, DELIVERY),
     'kitchen-new-order-address-check': kitchenOrderEmail({ ...order, addressCheck: 'SK4 1AA is outside the delivery areas. Call the Customer, or refund.' }),

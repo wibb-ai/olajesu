@@ -4,7 +4,7 @@ import { getPayload } from 'payload';
 import { fromThisSite, json } from '../../../../lib/http';
 import { currentStaff } from '../../../../lib/staff';
 
-/** "Start cooking": moves a delivery day's paid Orders to "Preparing". Kitchen and Master admin. */
+/** "Start cooking all": moves a delivery day's Accepted Orders to Cooking, for batch cooking. Kitchen and Master admin. */
 export async function POST(request: Request) {
   if (!fromThisSite(request)) return json({ error: 'Not allowed.' }, 403);
   const payload = await getPayload({ config });
@@ -18,7 +18,7 @@ export async function POST(request: Request) {
   const { docs } = await payload.update({
     collection: 'orders',
     overrideAccess: true,
-    where: { and: [{ deliveryDate: { equals: date } }, { status: { equals: 'paid' } }] },
+    where: { and: [{ deliveryDate: { equals: date } }, { status: { equals: 'accepted' } }] },
     data: { status: 'preparing' },
   });
   return json({ ok: true, updated: docs.length });

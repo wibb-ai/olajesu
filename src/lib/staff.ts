@@ -34,8 +34,9 @@ export function londonToday(now = new Date()) {
 /** May this person see Customers' addresses and phone numbers for this delivery day? */
 export const canSeeDeliveryDetails = (staff: Staff, deliveryDate: string) => staff.role === 'master-admin' || deliveryDate.slice(0, 10) === londonToday();
 
-/** Orders the kitchen works on: paid and not cancelled or refunded. */
-export const KITCHEN_STATUSES = ['paid', 'preparing', 'ready', 'out-for-delivery', 'delivered', 'partly-refunded'] as const;
+import { KITCHEN_STATUSES } from './orderSteps';
+
+export { KITCHEN_STATUSES };
 
 export async function ordersForDay(payload: Payload, deliveryDate: string) {
   const { docs } = await payload.find({

@@ -9,15 +9,16 @@ import { display } from '../shop/fonts';
 import s from '../shop/shop.module.css';
 
 const TABS = [
+  { href: '/kitchen/orders', label: 'Orders', roles: ['master-admin', 'kitchen'] },
   { href: '/kitchen/cook', label: 'Cook', roles: ['master-admin', 'kitchen'] },
-  { href: '/kitchen/pack', label: 'Pack', roles: ['master-admin', 'kitchen'] },
   { href: '/kitchen/deliver', label: 'Deliver', roles: ['master-admin', 'kitchen'] },
+  { href: '/kitchen/menu', label: 'Menu', roles: ['master-admin', 'kitchen'] },
   { href: '/kitchen/checks', label: 'Checks', roles: ['master-admin', 'kitchen'] },
   { href: '/kitchen/records', label: 'Records', roles: ['master-admin'] },
 ] as const;
 
 /** The frame of the screens for the day: big tabs for a phone, the staff member's name, sign out. */
-export function KitchenChrome({ role, name, children }: { role: Role | null; name?: string; children: ReactNode }) {
+export function KitchenChrome({ role, name, wide = false, children }: { role: Role | null; name?: string; wide?: boolean; children: ReactNode }) {
   const path = usePathname();
   return (
     <div className={`${s.page} ${display.variable}`} style={{ paddingBottom: 40 }}>
@@ -46,7 +47,7 @@ export function KitchenChrome({ role, name, children }: { role: Role | null; nam
           </div>
         )}
       </header>
-      <main className={s.container} style={{ maxWidth: 760, paddingTop: 18 }}>
+      <main className={s.container} style={{ maxWidth: wide ? 1500 : 760, paddingTop: 18 }}>
         {children}
       </main>
     </div>

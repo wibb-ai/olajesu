@@ -2,6 +2,7 @@ import config from '@payload-config';
 import { getPayload, type Payload, type PayloadRequest } from 'payload';
 
 import type { OrderItem } from './orders';
+import { KITCHEN_STATUSES } from './orderSteps';
 import { DEFAULT_RULES, openDates, type DeliveryRules, type OpenDate } from './delivery';
 
 const words = (s: string | null | undefined) =>
@@ -32,7 +33,7 @@ export async function getDeliveryRules(payload: Payload, req?: PayloadRequest): 
 }
 
 /** Orders that take up kitchen capacity: paid ones, and checkouts still open on Stripe's page. */
-const COUNTED = ['paid', 'preparing', 'ready', 'out-for-delivery', 'delivered', 'partly-refunded'] as const;
+const COUNTED = KITCHEN_STATUSES;
 const CHECKOUT_MINUTES = 65;
 
 /** Meals already ordered for a delivery date: in total and per Meal. */

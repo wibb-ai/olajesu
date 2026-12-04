@@ -20,7 +20,9 @@ export const metadata: Metadata = { title: 'Your Account | OlaJesu', robots: { i
 
 const STATUS: Record<string, string> = {
   paid: 'Paid',
+  accepted: 'Accepted by the kitchen',
   preparing: 'Being cooked',
+  packed: 'Packed',
   ready: 'Ready to collect',
   'out-for-delivery': 'Out for delivery',
   delivered: 'Delivered',

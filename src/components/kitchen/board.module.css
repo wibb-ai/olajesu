@@ -1,0 +1,222 @@
+/* The Orders board: one column per kitchen step on a laptop or tablet, tabs on a phone. */
+
+.tabs {
+  display: none;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(210px, 1fr));
+  gap: 12px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  align-items: start;
+}
+
+.column {
+  background: var(--card);
+  border-radius: 16px;
+  padding: 10px;
+  min-height: 120px;
+}
+
+.columnHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 800;
+  text-transform: uppercase;
+  font-size: 14px;
+  margin: 2px 4px 10px;
+}
+
+.count {
+  background: var(--white);
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-size: 13px;
+}
+
+.card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px;
+  margin: 0 0 10px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.cardFresh {
+  border: 2px solid var(--jollof);
+  box-shadow: 0 0 0 4px rgba(194, 101, 42, 0.15);
+}
+
+.cardLate {
+  border: 2px solid #b3261e;
+}
+
+.cardTop {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.number {
+  font-weight: 800;
+  font-size: 15px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.lines {
+  margin: 8px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lines li {
+  margin: 0 0 3px;
+}
+
+.packMeals {
+  margin: 2px 0 0 12px;
+  color: var(--muted);
+}
+
+.allergens {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 0 0 10px;
+}
+
+.late {
+  background: #fbe9e7;
+  color: #b3261e;
+  font-weight: 800;
+  border-radius: 10px;
+  padding: 6px 10px;
+  font-size: 13px;
+  margin: 0 0 8px;
+}
+
+.move {
+  width: 100%;
+  border: 0;
+  border-radius: 999px;
+  background: var(--green);
+  color: var(--white);
+  font: inherit;
+  font-weight: 800;
+  padding: 12px 14px;
+  cursor: pointer;
+}
+
+.move:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.cook {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 4px 18px;
+}
+
+.cookRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 16px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.cookRow b {
+  color: var(--jollof);
+  font-size: 20px;
+}
+
+.toolbar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0 0 14px;
+}
+
+.steps {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin: 0 0 14px;
+}
+
+.step {
+  font-size: 12px;
+  font-weight: 800;
+  border-radius: 999px;
+  padding: 5px 10px;
+  background: var(--card);
+  color: var(--muted);
+}
+
+.stepDone {
+  background: #e3efe7;
+  color: var(--green);
+}
+
+.stepNow {
+  background: var(--green);
+  color: var(--white);
+}
+
+/* Phone: one step at a time, picked with tabs. */
+@media (max-width: 760px) {
+  .tabs {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    margin: 0 0 12px;
+    padding-bottom: 4px;
+  }
+
+  .tab {
+    flex: 0 0 auto;
+    border: 1px solid var(--border);
+    background: var(--white);
+    border-radius: 999px;
+    padding: 9px 12px;
+    font: inherit;
+    font-weight: 800;
+    font-size: 13px;
+    cursor: pointer;
+    color: var(--ink);
+  }
+
+  .tabOn {
+    background: var(--green);
+    border-color: var(--green);
+    color: var(--white);
+  }
+
+  .board {
+    display: block;
+    overflow: visible;
+  }
+
+  .column {
+    display: none;
+    background: none;
+    padding: 0;
+  }
+
+  .columnOn {
+    display: block;
+  }
+
+  .columnHead {
+    display: none;
+  }
+}

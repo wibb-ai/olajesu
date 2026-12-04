@@ -59,7 +59,7 @@ export async function GET(request: Request) {
     overrideAccess: true,
     depth: 0,
     pagination: false,
-    where: { and: [{ status: { in: ['paid', 'preparing'] } }, { confirmationSentAt: { exists: false } }, { paidAt: { greater_than: since } }] },
+    where: { and: [{ status: { in: ['paid', 'accepted', 'preparing', 'packed'] } }, { confirmationSentAt: { exists: false } }, { paidAt: { greater_than: since } }] },
   });
   let retried = 0;
   for (const o of docs) if (await sendOrderConfirmation(payload, o.id)) retried++;

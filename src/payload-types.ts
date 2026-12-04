@@ -161,7 +161,9 @@ export interface Order {
   status:
     | 'awaiting-payment'
     | 'paid'
+    | 'accepted'
     | 'preparing'
+    | 'packed'
     | 'ready'
     | 'out-for-delivery'
     | 'delivered'

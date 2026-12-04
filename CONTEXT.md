@@ -27,6 +27,10 @@ The public list of every Meal and Add-on on the menu against the 14 allergens, w
 **Order**
 A one-time purchase of Meals and/or Packs, paid by card at checkout. Distinct from a Catering Enquiry.
 
+**Order step**
+Where a paid Order is in the kitchen, moved on one Order at a time: New → Accepted → Cooking → Packed → Out for delivery (or Ready to collect) → Delivered (or Collected). A New Order isn't confirmed until the kitchen accepts it; only the Master admin can reject one, which cancels it with a full refund. A part refund leaves the Order on its step.
+_Avoid_: status (also covers payment, cancellation and refunds)
+
 **Cut-off**
 The latest time an Order can be placed, or cancelled, for a given delivery day. After it, cooking starts. Its day and time are set by the delivery rules, and an Order keeps the Cut-off it was placed under even if the rules change later.
 

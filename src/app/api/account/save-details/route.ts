@@ -5,8 +5,9 @@ import { getPayload } from 'payload';
 import { createLinkToken } from '../../../../lib/account';
 import { sendLinkEmail } from '../../../../lib/accountEmails';
 import { fromThisSite, json } from '../../../../lib/http';
+import { KITCHEN_STATUSES } from '../../../../lib/orderSteps';
 
-const PAID = ['paid', 'preparing', 'ready', 'out-for-delivery', 'delivered'];
+const PAID: readonly string[] = KITCHEN_STATUSES;
 
 /**
  * "Save my details" on the confirmation page: emails a Login link to the Order's email. The

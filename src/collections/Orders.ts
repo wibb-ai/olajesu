@@ -9,11 +9,13 @@ const contact = { access: { read: masterOnlyRead, update: masterOnlyRead } };
 
 export const ORDER_STATUSES = [
   { label: 'Awaiting payment', value: 'awaiting-payment' },
-  { label: 'Paid', value: 'paid' },
-  { label: 'Preparing', value: 'preparing' },
+  { label: 'New (paid)', value: 'paid' },
+  { label: 'Accepted', value: 'accepted' },
+  { label: 'Cooking', value: 'preparing' },
+  { label: 'Packed', value: 'packed' },
   { label: 'Ready to collect', value: 'ready' },
   { label: 'Out for delivery', value: 'out-for-delivery' },
-  { label: 'Delivered', value: 'delivered' },
+  { label: 'Delivered or collected', value: 'delivered' },
   { label: 'Cancelled', value: 'cancelled' },
   { label: 'Partly refunded', value: 'partly-refunded' },
   { label: 'Refunded', value: 'refunded' },
@@ -45,8 +47,8 @@ export const Orders: CollectionConfig = {
   hooks: {
     afterChange: [
       async ({ doc, previousDoc, operation, req }) => {
-        // "Out for delivery" and "Ready to collect" tell the Customer by email.
-        if (operation === 'update' && previousDoc?.status !== doc.status) await sendStatusEmail(req.payload, doc, req);
+        // Accepted, "Out for delivery" and "Ready to collect" tell the Customer by email, moving forward only.
+        if (operation === 'update' && previousDoc?.status !== doc.status) await sendStatusEmail(req.payload, doc, previousDoc?.status, req);
       },
     ],
   },

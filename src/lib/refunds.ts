@@ -5,6 +5,7 @@ import type { Order } from '../payload-types';
 import { logActivityAs } from './activity';
 import { orderCutoff } from './orderEmails';
 import type { OrderItem } from './orders';
+import { KITCHEN_STATUSES, NOT_YET_OUT } from './orderSteps';
 
 /*
  * Cancellations and refunds (refunds ticket; CONTEXT.md: Cancellation, Refund):
@@ -41,11 +42,11 @@ export function orderUnits(order: Pick<Order, 'items'>): Unit[] {
 export const refundedUnits = (order: Pick<Order, 'refundedUnits'>) => new Set((order.refundedUnits as string[] | null) ?? []);
 export const refundable = (order: Pick<Order, 'total' | 'refundedTotal'>) => round2(order.total - (order.refundedTotal ?? 0));
 
-const PAID = ['paid', 'preparing', 'ready', 'out-for-delivery', 'delivered', 'partly-refunded'];
+const PAID: readonly string[] = KITCHEN_STATUSES;
 
 /** Can the Customer still cancel this Order themselves? Before the Cut-off, and only if nothing is refunded yet. */
 export function canCustomerCancel(order: Pick<Order, 'status' | 'deliveryDate' | 'cutoffAt' | 'refundedTotal'>, now = new Date()) {
-  return (order.status === 'paid' || order.status === 'preparing') && !(order.refundedTotal ?? 0) && now < orderCutoff(order);
+  return (NOT_YET_OUT as readonly string[]).includes(order.status) && !(order.refundedTotal ?? 0) && now < orderCutoff(order);
 }
 
 type Kind = 'customer-cancel' | 'kitchen-cancel' | 'refund';
@@ -98,7 +99,8 @@ export async function refundOrder(
 
   const refundedTotal = round2((order.refundedTotal ?? 0) + amount);
   const cancel = opts.kind !== 'refund';
-  const status = cancel ? 'cancelled' : refundedTotal >= order.total ? 'refunded' : 'partly-refunded';
+  // A part refund leaves the Order on its kitchen step: the rest still gets cooked and delivered.
+  const status = cancel ? 'cancelled' : refundedTotal >= order.total ? 'refunded' : order.status;
   const details = chosen.map(u => `${u.label} £${u.amount.toFixed(2)}`).join('\n');
   const updated = await payload.update({
     collection: 'orders',

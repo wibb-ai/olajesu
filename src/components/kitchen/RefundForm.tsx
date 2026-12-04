@@ -10,7 +10,7 @@ const gbp = (n: number) => `£${n.toFixed(2).replace(/\.00$/, '')}`;
 const REASONS = ['Missing Meal', 'Wrong Meal', 'Damaged or leaking', 'Arrived warm', 'Went off before its use-by date', 'Missed delivery (our fault)', 'Goodwill'];
 
 /** Choose Meals and a reason, then refund; or cancel the whole Order for the kitchen. */
-export function RefundForm({ orderId, units, left, hasPayment }: { orderId: number; units: Unit[]; left: number; hasPayment: boolean }) {
+export function RefundForm({ orderId, units, left, hasPayment, rejecting = false }: { orderId: number; units: Unit[]; left: number; hasPayment: boolean; rejecting?: boolean }) {
   const router = useRouter();
   const [chosen, setChosen] = useState<Set<string>>(new Set());
   const [reason, setReason] = useState('');
@@ -44,6 +44,7 @@ export function RefundForm({ orderId, units, left, hasPayment }: { orderId: numb
         </div>
       )}
 
+      {!rejecting && (
       <section className={s.panel}>
         <h2 className={s.panelTitle}>Refund Meals</h2>
         <p className={s.subtle}>For a problem the kitchen is responsible for: tick the Meals affected. Each refund includes that Meal’s Add-ons.</p>
@@ -84,17 +85,18 @@ export function RefundForm({ orderId, units, left, hasPayment }: { orderId: numb
           {busy ? 'Refunding…' : chosen.size ? `Refund ${gbp(total)} to the card` : 'Tick the Meals to refund'}
         </button>
       </section>
+      )}
 
       <section className={s.panel} style={{ borderColor: '#e7b9a0' }}>
-        <h2 className={s.panelTitle}>Kitchen can’t deliver this Order</h2>
+        <h2 className={s.panelTitle}>{rejecting ? 'Reject this Order' : 'Kitchen can’t deliver this Order'}</h2>
         <p className={s.subtle}>
-          Cancels the Order and refunds everything left ({gbp(left)}). The Customer gets an apology email offering the next delivery day.
+          {rejecting ? 'For an Order you can’t make, e.g. you’ve run out of something. ' : ''}Cancels the Order and refunds everything left ({gbp(left)}). The Customer gets an apology email with your reason, offering the next delivery day.
         </p>
-        <input className={s.input} placeholder="What happened, e.g. “The kitchen is closed for illness.”" value={cancelReason} maxLength={200} onChange={e => setCancelReason(e.target.value)} />
+        <input className={s.input} placeholder={rejecting ? 'Reason for the Customer, e.g. “We’ve run out of egusi this week.”' : 'What happened, e.g. “The kitchen is closed for illness.”'} value={cancelReason} maxLength={200} onChange={e => setCancelReason(e.target.value)} />
         {confirmCancel ? (
           <div className={s.calloutActions}>
             <button className={s.smallPill} disabled={busy} onClick={() => send({ kind: 'kitchen-cancel', reason: cancelReason })}>
-              {busy ? 'Cancelling…' : `Yes, cancel and refund ${gbp(left)}`}
+              {busy ? 'Cancelling…' : `Yes, ${rejecting ? 'reject' : 'cancel'} and refund ${gbp(left)}`}
             </button>
             <button className={s.linkBtn} onClick={() => setConfirmCancel(false)}>
               Keep the Order
@@ -102,7 +104,7 @@ export function RefundForm({ orderId, units, left, hasPayment }: { orderId: numb
           </div>
         ) : (
           <button className={s.pill} style={{ marginTop: 12 }} disabled={!cancelReason.trim()} onClick={() => setConfirmCancel(true)}>
-            Cancel for the kitchen
+            {rejecting ? 'Reject and refund' : 'Cancel for the kitchen'}
           </button>
         )}
       </section>

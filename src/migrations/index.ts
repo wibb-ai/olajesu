@@ -13,6 +13,7 @@ import * as migration_20261129_212657_staff_training from './20261129_212657_sta
 import * as migration_20261130_133723_help_terms_privacy from './20261130_133723_help_terms_privacy';
 import * as migration_20261201_232452_homepage_story_reviews from './20261201_232452_homepage_story_reviews';
 import * as migration_20261203_235342_nutmeg from './20261203_235342_nutmeg';
+import * as migration_20261204_103322_order_steps from './20261204_103322_order_steps';
 
 export const migrations = [
   {
@@ -88,6 +89,11 @@ export const migrations = [
   {
     up: migration_20261203_235342_nutmeg.up,
     down: migration_20261203_235342_nutmeg.down,
-    name: '20261203_235342_nutmeg'
+    name: '20261203_235342_nutmeg',
+  },
+  {
+    up: migration_20261204_103322_order_steps.up,
+    down: migration_20261204_103322_order_steps.down,
+    name: '20261204_103322_order_steps'
   },
 ];

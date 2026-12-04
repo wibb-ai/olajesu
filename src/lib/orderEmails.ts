@@ -6,6 +6,7 @@ import { cutoffFor, cutoffLabel, DEFAULT_RULES, shortCutoffLabel, type DeliveryR
 import { getDeliveryRules } from './deliverySettings';
 import { C, card, darkPanel, emailLayout, escapeHtml as e, moneyRow, muted, para, sendEmail, site, table } from './email';
 import type { OrderItem, OrderMeal } from './orders';
+import { KITCHEN_STATUSES, NOT_YET_OUT } from './orderSteps';
 import { tally } from './text';
 
 /*
@@ -169,7 +170,7 @@ export function confirmationEmail(order: Order, s: Settings, d: DeliveryText = N
 /** Sends the confirmation once; safe to call again (it checks confirmationSentAt). */
 export async function sendOrderConfirmation(payload: Payload, orderId: number) {
   const order = await payload.findByID({ collection: 'orders', id: orderId, depth: 0, overrideAccess: true, showHiddenFields: true });
-  if (!order.email || order.confirmationSentAt || !['paid', 'preparing', 'ready', 'out-for-delivery', 'delivered'].includes(order.status)) return false;
+  if (!order.email || order.confirmationSentAt || !(KITCHEN_STATUSES as readonly string[]).includes(order.status)) return false;
   const [s, rules] = await Promise.all([settings(payload), getDeliveryRules(payload)]);
   const { subject, html, text } = confirmationEmail(order, s, rules);
   const result = await sendEmail({ to: order.email, subject, html, text, replyTo: kitchenInbox(s), idempotencyKey: `confirmation-${order.id}` });
@@ -188,7 +189,7 @@ export async function notifyPaid(payload: Payload, orderId: number) {
 export function kitchenOrderEmail(order: Order) {
   const day = longDate(order.deliveryDate);
   const items = (order.items ?? []) as OrderItem[];
-  const admin = `${site()}/admin/collections/orders/${order.id}`;
+  const admin = `${site()}/kitchen/orders/${order.id}`;
   const who = order.customerName || 'a Customer';
   const html = emailLayout({
     preheader: `${gbp(order.total)} from ${who} for ${day}`,
@@ -197,7 +198,7 @@ export function kitchenOrderEmail(order: Order) {
       label: `Order ${order.number}`,
       line1: `New Order from ${who}.`,
       line2: `${gbp(order.total)} for ${weekday(order.deliveryDate)}, ${collecting(order) ? 'collecting' : 'delivery'}.`,
-      button: { label: 'Open in the dashboard', href: admin },
+      button: { label: 'Open in the kitchen screens', href: admin },
     },
     sections:
       (order.addressCheck ? card(para(`<b>Check the address.</b> ${e(order.addressCheck)}`, { margin: '0 0 12px' }), { background: C.blush }) : '') +
@@ -205,7 +206,7 @@ export function kitchenOrderEmail(order: Order) {
     footer: 'Sent to the Kitchen inbox for every paid Order. Switch it off in Admin, Kitchen emails. The full lists arrive at the cut-off.',
     signOff: false,
   });
-  const text = `New Order ${order.number} from ${who}\n${gbp(order.total)} for ${day}, ${collecting(order) ? 'collecting' : 'delivery'}${order.addressCheck ? `\n\nCHECK THE ADDRESS: ${order.addressCheck}` : ''}\n\n${order.summary ?? ''}\n\nOpen in the dashboard: ${admin}`;
+  const text = `New Order ${order.number} from ${who}\n${gbp(order.total)} for ${day}, ${collecting(order) ? 'collecting' : 'delivery'}${order.addressCheck ? `\n\nCHECK THE ADDRESS: ${order.addressCheck}` : ''}\n\n${order.summary ?? ''}\n\nAccept it in the kitchen screens: ${admin}`;
   return { subject: `New Order ${order.number} · ${gbp(order.total)} · ${weekday(order.deliveryDate)}`, html, text };
 }
 
@@ -214,6 +215,33 @@ export async function sendKitchenNewOrder(payload: Payload, orderId: number) {
   if (s.emailEachOrder === false) return false;
   const order = await payload.findByID({ collection: 'orders', id: orderId, depth: 0, overrideAccess: true });
   return (await sendEmail({ to: kitchenInbox(s), ...kitchenOrderEmail(order), idempotencyKey: `kitchen-order-${order.id}` })).sent;
+}
+
+// ---------------------------------------------------------------------------
+// Customer: the kitchen has accepted the Order
+
+export function acceptedEmail(order: Order) {
+  const name = firstName(order);
+  const day = longDate(order.deliveryDate);
+  const collect = collecting(order);
+  const html = emailLayout({
+    preheader: `The kitchen has your Order ${order.number} for ${day}.`,
+    strip: { title: 'Order accepted', sub: `Order ${order.number}` },
+    hero: {
+      label: `Order ${order.number}`,
+      line1: name ? `We've got it, ${name}.` : "We've got it.",
+      line2: 'Your Order is in the kitchen.',
+      text: `Our kitchen has accepted your Order and it's booked in for <b style="color:${C.ink};">${e(day)}</b>, ${collect ? 'ready for you to collect' : 'delivered to your door'}. We'll email you again when it's ${collect ? 'ready' : 'on its way'}.`,
+      button: { label: 'View your Order', href: orderLink(order) },
+    },
+    sections: card(para(e(cancelNotice(order)), { size: 14 }) + para(`<a href="${e(cancelLink(order))}" style="color:${C.green};font-weight:700;">Cancel my Order</a>`, { size: 14, margin: '0 0 12px' }), {
+      eyebrow: 'Good to know',
+      heading: 'Change of plan?',
+    }),
+    footer: businessFooter(),
+  });
+  const text = `We've got it${name ? `, ${name}` : ''}. Your Order is in the kitchen.\nOrder ${order.number}\n\nOur kitchen has accepted your Order and it's booked in for ${day}, ${collect ? 'ready for you to collect' : 'delivered to your door'}. We'll email you again when it's ${collect ? 'ready' : 'on its way'}.\n\n${cancelNotice(order)}\nCancel my Order: ${cancelLink(order)}\n\nView your Order: ${orderLink(order)}\n\n${businessFooterText()}`;
+  return { subject: `Your Order is in the kitchen (${order.number})`, html, text };
 }
 
 // ---------------------------------------------------------------------------
@@ -246,16 +274,25 @@ export function statusEmail(order: Order, d: DeliveryText = NO_DELIVERY_TEXT) {
   return { subject: out ? `Your Meals are on their way (${order.number})` : `Your Meals are ready to collect (${order.number})`, html, text };
 }
 
-export async function sendStatusEmail(payload: Payload, order: Order, req?: PayloadRequest) {
-  if (!order.email || (order.status !== 'out-for-delivery' && order.status !== 'ready')) return false;
+/**
+ * The step emails, sent only when the Order moves forward into the step, so a step undone by
+ * mistake and redone doesn't email twice: Accepted from New, and "Out for delivery" or
+ * "Ready to collect" from any earlier step.
+ */
+export async function sendStatusEmail(payload: Payload, order: Order, previous: string | null | undefined, req?: PayloadRequest) {
+  if (!order.email || !previous) return false;
+  const accepted = order.status === 'accepted' && (previous === 'paid' || previous === 'partly-refunded');
+  const out = (order.status === 'out-for-delivery' || order.status === 'ready') && (NOT_YET_OUT as readonly string[]).includes(previous);
+  if (!accepted && !out) return false;
   const [s, rules] = await Promise.all([settings(payload, req), getDeliveryRules(payload, req)]);
-  return (await sendEmail({ to: order.email, ...statusEmail(order, rules), replyTo: kitchenInbox(s), idempotencyKey: `status-${order.id}-${order.status}` })).sent;
+  const mail = accepted ? acceptedEmail(order) : statusEmail(order, rules);
+  return (await sendEmail({ to: order.email, ...mail, replyTo: kitchenInbox(s), idempotencyKey: `status-${order.id}-${order.status}` })).sent;
 }
 
 // ---------------------------------------------------------------------------
 // Kitchen: Cook, Packing and Delivery lists at the Cut-off
 
-const LIST_STATUSES = ['paid', 'preparing', 'ready', 'out-for-delivery', 'delivered', 'partly-refunded'] as const;
+const LIST_STATUSES = KITCHEN_STATUSES;
 
 export function kitchenLists(orders: Order[]) {
   const cook = new Map<string, number>();

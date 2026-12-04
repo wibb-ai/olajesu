@@ -23,6 +23,7 @@ export default async function Deliver({ searchParams }: Props) {
   const collections = orders.filter(o => o.fulfilment === 'collection');
   const sorted = [...deliveries].sort((a, b) => postcode(a.deliveryAddress ?? '').localeCompare(postcode(b.deliveryAddress ?? ''), 'en', { numeric: true }));
   const done = orders.filter(o => o.status === 'delivered').length;
+  const notPacked = orders.filter(o => !['packed', 'ready', 'out-for-delivery', 'delivered'].includes(o.status)).length;
 
   return (
     <KitchenChrome role={staff.role} name={staff.name ?? undefined}>
@@ -33,6 +34,7 @@ export default async function Deliver({ searchParams }: Props) {
       </h1>
       <p className={s.subtle} style={{ margin: '0 0 14px' }}>
         {longDay(date)} · {deliveries.length} to deliver, sorted by postcode{collections.length ? ` · ${collections.length} to collect` : ''}
+        {notPacked ? ` · ${notPacked} not packed yet (Orders board)` : ''}
       </p>
       {!orders.length && <div className={s.empty}>No deliveries or collections today.</div>}
       {allowed &&
