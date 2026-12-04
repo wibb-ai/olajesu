@@ -42,15 +42,12 @@ export default async function OrdersBoard({ searchParams }: Props) {
         </Link>
       )}
       {elsewhere.size > 0 && (
-        <div className={s.calloutWarn} style={{ fontSize: 15, margin: '0 0 14px' }}>
-          <b>New Orders on other days:</b>{' '}
-          {[...elsewhere].map(([d, n], i) => (
-            <span key={d}>
-              {i > 0 && ', '}
-              <Link href={`/kitchen/orders?date=${d}`}>
-                {shortDay(d)} ({n})
-              </Link>
-            </span>
+        <div className={s.calloutWarn} style={{ fontSize: 15, margin: '0 0 14px', display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+          <b>New Orders on other days:</b>
+          {[...elsewhere].map(([d, n]) => (
+            <Link key={d} href={`/kitchen/orders?date=${d}`} className={s.chip} style={{ textDecoration: 'none' }}>
+              {shortDay(d)}: {n} New
+            </Link>
           ))}
         </div>
       )}

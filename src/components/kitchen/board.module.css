@@ -31,6 +31,8 @@
 }
 
 .count {
+  min-width: 28px;
+  text-align: center;
   background: var(--white);
   border-radius: 999px;
   padding: 2px 9px;
@@ -41,9 +43,9 @@
   background: var(--white);
   border: 1px solid var(--border);
   border-radius: 14px;
-  padding: 12px;
+  padding: 14px;
   margin: 0 0 10px;
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.45;
 }
 
@@ -65,7 +67,7 @@
 
 .number {
   font-weight: 800;
-  font-size: 15px;
+  font-size: 17px;
   color: var(--ink);
   text-decoration: none;
 }
@@ -86,7 +88,7 @@
 }
 
 .allergens {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
   margin: 0 0 10px;
 }
@@ -101,16 +103,69 @@
   margin: 0 0 8px;
 }
 
+.cardTap {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.08s ease, box-shadow 0.12s ease;
+}
+
+.cardTap:hover {
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+}
+
+.cardTap:active {
+  transform: scale(0.985);
+}
+
+.cardTap:focus-visible {
+  outline: 3px solid var(--jollof);
+  outline-offset: 2px;
+}
+
+.actions {
+  display: grid;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+/* Big enough to hit first time with a thumb: 52px tall. */
 .move {
   width: 100%;
+  min-height: 52px;
   border: 0;
   border-radius: 999px;
   background: var(--green);
   color: var(--white);
   font: inherit;
+  font-size: 16px;
   font-weight: 800;
   padding: 12px 14px;
   cursor: pointer;
+}
+
+.print {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  border: 2px solid var(--green);
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--green);
+  font-size: 15px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cardTap {
+    transition: none;
+  }
+
+  .cardTap:active {
+    transform: none;
+  }
 }
 
 .move:disabled {
@@ -172,8 +227,9 @@
   color: var(--white);
 }
 
-/* Phone: one step at a time, picked with tabs. */
-@media (max-width: 760px) {
+/* Phones and iPads: one step at a time, picked with tabs, its Orders as a grid of cards.
+   Six columns only fit side by side on a wide screen. */
+@media (max-width: 1279px) {
   .tabs {
     display: flex;
     gap: 6px;
@@ -184,13 +240,14 @@
 
   .tab {
     flex: 0 0 auto;
+    min-height: 48px;
     border: 1px solid var(--border);
     background: var(--white);
     border-radius: 999px;
-    padding: 9px 12px;
+    padding: 10px 16px;
     font: inherit;
     font-weight: 800;
-    font-size: 13px;
+    font-size: 15px;
     cursor: pointer;
     color: var(--ink);
   }
@@ -213,7 +270,20 @@
   }
 
   .columnOn {
-    display: block;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    gap: 12px;
+    align-items: start;
+  }
+
+  .columnOn .card {
+    margin: 0;
+  }
+
+  .tabAlert {
+    background: var(--jollof);
+    border-color: var(--jollof);
+    color: var(--white);
   }
 
   .columnHead {

@@ -1257,3 +1257,66 @@
   flex-direction: column;
   margin: 0;
 }
+
+/* Kitchen screens: a management tool used by touch on an iPad or phone, often with busy hands.
+   Every control is at least 48px tall with larger text. These win over the smaller shop sizes and
+   over inline sizes on individual buttons, so nothing on the kitchen screens is fiddly to tap. */
+.kitchen .chip,
+.kitchen .chipOn,
+.kitchen .pill,
+.kitchen .pillDark,
+.kitchen .smallPill,
+.kitchen .smallPillLight {
+  min-height: 48px !important;
+  font-size: 15px !important;
+  padding: 12px 18px !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+  line-height: 1.2;
+}
+
+.kitchen .linkBtn {
+  min-height: 44px;
+  font-size: 15px !important;
+  display: inline-flex;
+  align-items: center;
+}
+
+.kitchen .toggleBtn,
+.kitchen .toggleOn {
+  min-height: 48px;
+  font-size: 15px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.kitchen .basketBtn {
+  min-height: 44px;
+  font-size: 15px;
+  padding: 10px 16px;
+}
+
+.kitchen .nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 4px;
+  font-size: 15px;
+}
+
+.kitchen .input,
+.kitchen select,
+.kitchen textarea {
+  min-height: 48px;
+  font-size: 16px;
+}
+
+.kitchen input[type='checkbox'],
+.kitchen input[type='radio'] {
+  width: 26px !important;
+  height: 26px !important;
+}

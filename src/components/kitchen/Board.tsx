@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type MouseEvent } from 'react';
 
 import type { BoardOrder } from '../../lib/kitchenBoard';
 import { nextStep, STEPS, type StepKey } from '../../lib/orderSteps';
@@ -144,17 +144,30 @@ function useNewOrderAlerts(newIds: number[]) {
 }
 
 function OrderCard({ order, fresh, onMoved }: { order: BoardOrder; fresh: boolean; onMoved: () => void }) {
+  const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [printOnAccept] = usePrintOnAccept();
   const next = nextStep(order.status, order.collection ? 'collection' : 'delivery');
   const late = order.step === 'new' && order.cutoffPassed;
+  const href = `/kitchen/orders/${order.id}`;
+  // The whole card opens the Order; its buttons do their own job instead.
+  const open = (e: MouseEvent | KeyboardEvent) => {
+    if ((e.target as HTMLElement).closest('button, a')) return;
+    router.push(href);
+  };
   return (
-    <article className={`${b.card} ${late ? b.cardLate : fresh ? b.cardFresh : ''}`}>
+    <article
+      className={`${b.card} ${b.cardTap} ${late ? b.cardLate : fresh ? b.cardFresh : ''}`}
+      onClick={open}
+      onKeyDown={e => e.key === 'Enter' && open(e)}
+      tabIndex={0}
+      aria-label={`Open Order ${order.number}`}
+    >
       {late && <div className={b.late}>Not accepted yet: cut-off was {cutoffText(order.cutoff)}</div>}
       <div className={b.cardTop}>
-        <Link href={`/kitchen/orders/${order.id}`} className={b.number}>
-          {order.number} →
+        <Link href={href} className={b.number}>
+          {order.number}
         </Link>
         <span className={s.tag}>{order.collection ? 'Collect' : 'Delivery'}</span>
       </div>
@@ -176,6 +189,7 @@ function OrderCard({ order, fresh, onMoved }: { order: BoardOrder; fresh: boolea
       <div className={b.allergens}>{order.allergens.length ? `Allergens: ${order.allergens.join(', ')}` : 'None of the 14 allergens'}</div>
       {order.contact?.addressCheck && <div className={s.calloutWarn} style={{ margin: '0 0 8px', fontSize: 13 }}>Check the address</div>}
       {order.refunded > 0 && <div className={b.allergens}>£{order.refunded.toFixed(2)} refunded: check the Order</div>}
+      <div className={b.actions}>
       {next && (
         <button
           className={b.move}
@@ -193,12 +207,13 @@ function OrderCard({ order, fresh, onMoved }: { order: BoardOrder; fresh: boolea
         </button>
       )}
       {order.step !== 'new' && (
-        <PrintButton id={order.id} className={s.linkBtn}>
+        <PrintButton id={order.id} className={b.print}>
           Print ticket
         </PrintButton>
       )}
+      </div>
       {error && (
-        <div className={s.calloutWarn} role="alert" style={{ marginTop: 8, fontSize: 13 }}>
+        <div className={s.calloutWarn} role="alert" style={{ marginTop: 8, fontSize: 14 }}>
           {error}
         </div>
       )}
@@ -237,7 +252,7 @@ export function Board({ orders, newIds }: BoardProps) {
 
       <div className={b.tabs} role="tablist">
         {STEPS.map(st => (
-          <button key={st.key} role="tab" aria-selected={tab === st.key} className={`${b.tab} ${tab === st.key ? b.tabOn : ''}`} onClick={() => setTab(st.key)}>
+          <button key={st.key} role="tab" aria-selected={tab === st.key} className={`${b.tab} ${tab === st.key ? b.tabOn : st.key === 'new' && by('new').length ? b.tabAlert : ''}`} onClick={() => setTab(st.key)}>
             {st.label} {by(st.key).length}
           </button>
         ))}
@@ -314,7 +329,7 @@ export function StepButtons({ id, next, back }: { id: number; next: { status: st
           Print ticket
         </PrintButton>
         {back && (
-          <button className={s.linkBtn} disabled={busy} onClick={() => go(back.status)}>
+          <button className={s.pill} disabled={busy} onClick={() => go(back.status)}>
             {back.label}
           </button>
         )}

@@ -20,7 +20,7 @@ const TABS = [
 export function KitchenChrome({ role, name, wide = false, children }: { role: Role | null; name?: string; wide?: boolean; children: ReactNode }) {
   const path = usePathname();
   return (
-    <div className={`${s.page} ${display.variable} kitchen-print-page`} style={{ paddingBottom: 40 }}>
+    <div className={`${s.page} ${s.kitchen} ${display.variable} kitchen-print-page`} style={{ paddingBottom: 40 }}>
       <header className={`${s.header} kitchen-no-print`}>
         <div className={`${s.container} ${s.headerInner}`}>
           <Link href="/kitchen" aria-label="Kitchen home">
