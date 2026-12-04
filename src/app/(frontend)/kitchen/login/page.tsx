@@ -15,7 +15,7 @@ export default async function KitchenLogin() {
       <div style={{ maxWidth: 420, margin: '20px auto 0' }}>
         <div className={s.eyebrow}>OlaJesu kitchen</div>
         <h1 className={s.h2}>
-          Sign in for <span className={s.accent}>today’s lists.</span>
+          Sign in to <span className={s.accent}>the kitchen.</span>
         </h1>
         <p className={s.body}>Use your staff email and password. Each person has their own login.</p>
         <StaffLogin />

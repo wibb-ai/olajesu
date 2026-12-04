@@ -13,6 +13,8 @@ export const KitchenTeam: CollectionConfig = {
   labels: { singular: 'Kitchen team member', plural: 'Kitchen team' },
   admin: {
     group: 'Food safety',
+    // Managed on the kitchen Team screen.
+    hidden: true,
     useAsTitle: 'name',
     defaultColumns: ['name', 'startDate', 'login', 'active'],
     description: 'Record training on the kitchen Team screen (/kitchen/team). Untick "Still working here" rather than removing anyone.',

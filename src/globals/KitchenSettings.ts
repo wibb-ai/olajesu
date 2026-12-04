@@ -1,6 +1,6 @@
 import type { GlobalConfig } from 'payload';
 
-import { isMasterAdmin, isStaff } from '../access/roles';
+import { hiddenFromKitchen, isMasterAdmin, isStaff } from '../access/roles';
 
 /**
  * The few email settings staff can change (notifications ticket). All other email wording is
@@ -9,7 +9,7 @@ import { isMasterAdmin, isStaff } from '../access/roles';
 export const KitchenSettings: GlobalConfig = {
   slug: 'kitchen-settings',
   label: 'Kitchen emails',
-  admin: { group: 'Admin' },
+  admin: { group: 'Settings', hidden: hiddenFromKitchen },
   access: { read: isStaff, update: isMasterAdmin },
   fields: [
     {

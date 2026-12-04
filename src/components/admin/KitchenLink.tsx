@@ -16,13 +16,14 @@ export default async function KitchenLink({ payload, user }: { payload: Payload;
       {master && <Checklist items={checklist} left={left.length} />}
       <div style={{ ...box, background: '#1B4332', color: '#fff' }}>
         <div>
-          <div style={{ fontWeight: 700, fontSize: 16 }}>Screens for the day</div>
-          <div style={{ opacity: 0.8, fontSize: 13 }}>Cook list, packing list, deliveries and food safety checks, made for a phone.</div>
+          <div style={{ fontWeight: 700, fontSize: 16 }}>Kitchen screens</div>
+          <div style={{ opacity: 0.8, fontSize: 13 }}>Day to day work happens here: Orders, tickets, deliveries, sold out and food safety checks. Made for the iPad and phones.</div>
         </div>
         <a href="/kitchen" style={{ ...pill, background: '#fff', color: '#1B4332' }}>
           Open the kitchen screens →
         </a>
       </div>
+      {master && (
       <div style={{ ...box, background: '#EDE6D3', color: '#1a1a1a' }}>
         <div>
           <div style={{ fontWeight: 700, fontSize: 16 }}>Food safety records</div>
@@ -40,6 +41,7 @@ export default async function KitchenLink({ payload, user }: { payload: Payload;
           </Link>
         </div>
       </div>
+      )}
     </div>
   );
 }

@@ -49,7 +49,7 @@ Needs Stripe test keys from Stage 1. No real money moves.
   - the Cut-off lists email
   - the kitchen screens
   - cancelling before the Cut-off, with the refund landing in Stripe
-  - a part refund from Admin
+  - a part refund from the Order's kitchen page
 
   Claude fixes anything that breaks.
 
@@ -92,7 +92,7 @@ Only once the Stage 3 test has passed and the Admin Launch checklist is all tick
 - [ ] **Claude and you: final check on the live site.**
   - The homepage, a Meal page, the Allergen table and the Help, Terms and Privacy pages all load.
   - The old catering links still work.
-  - You place one small real Order and refund it from Admin.
+  - You place one small real Order and refund it from its kitchen page.
 - [ ] **You: check Google.** Your Google Business Profile should link to olajesu.com.
 
 ## Can wait until after launch
@@ -103,6 +103,6 @@ Only once the Stage 3 test has passed and the Admin Launch checklist is all tick
 - Your founder story and real customer reviews (the sections appear once added).
 - Subscriptions (phase 2).
 - Two-step login for Kitchen staff, delivery-day text messages, and delivery time slots.
-- Seeing refunds made in the Stripe dashboard on our side. Until then, always refund from Admin.
+- Seeing refunds made in the Stripe dashboard on our side. Until then, always refund from the kitchen screens.
 - Uploading staff certificates.
 - A cookie banner, which is only needed once marketing tracking is added.

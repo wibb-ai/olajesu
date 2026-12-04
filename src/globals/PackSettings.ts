@@ -1,6 +1,6 @@
 import type { GlobalConfig } from 'payload';
 
-import { isMasterAdmin } from '../access/roles';
+import { hiddenFromKitchen, isMasterAdmin } from '../access/roles';
 import { logActivity } from '../lib/activity';
 
 type Pack = { size?: number; discountPercent?: number };
@@ -12,7 +12,7 @@ type Pack = { size?: number; discountPercent?: number };
 export const PackSettings: GlobalConfig = {
   slug: 'pack-settings',
   label: 'Packs',
-  admin: { group: 'Menu' },
+  admin: { group: 'Menu', hidden: hiddenFromKitchen },
   access: { read: () => true, update: isMasterAdmin },
   hooks: {
     afterChange: [

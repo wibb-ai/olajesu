@@ -329,7 +329,7 @@ function Tick({ label, on, set }: { label: string; on: boolean; set: (v: boolean
   );
 }
 
-/** On the Cook screen: start a Batch with its cooking temperature, then record when it goes into the fridge. */
+/** On the Checks screen: start a Batch with its cooking temperature, then record when it goes into the fridge. */
 export function BatchPanel({ meals, batches, cookMin }: { meals: { id: number; name: string }[]; batches: BatchRow[]; cookMin: number }) {
   const router = useRouter();
   const [mealId, setMealId] = useState<number | null>(meals[0]?.id ?? null);

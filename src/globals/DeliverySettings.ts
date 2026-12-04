@@ -1,6 +1,6 @@
 import type { GlobalConfig } from 'payload';
 
-import { isMasterAdmin } from '../access/roles';
+import { hiddenFromKitchen, isMasterAdmin } from '../access/roles';
 import { logActivity } from '../lib/activity';
 import { businessConfig } from '../config/businessConfig';
 
@@ -25,7 +25,7 @@ const HOURS = Array.from({ length: 15 }, (_, i) => i + 6).map(h => ({ label: h <
 export const DeliverySettings: GlobalConfig = {
   slug: 'delivery-settings',
   label: 'Delivery and collection',
-  admin: { group: 'Admin' },
+  admin: { group: 'Settings', hidden: hiddenFromKitchen },
   // Shown in the shop, so readable by everyone; only the Master admin changes them.
   access: { read: () => true, update: isMasterAdmin },
   hooks: {

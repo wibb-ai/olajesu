@@ -91,6 +91,6 @@ The site refuses to run with a live key anywhere but Production, so a live key p
 
 ## After launch
 
-- **Refunds:** always refund from Admin (the Order's page), not the Stripe dashboard. That way the Order, the customer's email and the kitchen lists stay correct.
+- **Refunds:** always refund from the Order's page in the kitchen screens (/kitchen), not the Stripe dashboard. That way the Order, the customer's email and the kitchen lists stay correct.
 - **Payouts:** Stripe pays into the company bank account a few days after each payment. **Balance > Payouts** shows when.
 - **Disputes:** if a customer disputes a charge with their bank, Stripe emails you, and you answer in the dashboard. The delivery records and Order emails are your evidence.

@@ -33,3 +33,6 @@ export const isKitchenOrAbove: Access = ({ req }) => hasRole(req, 'master-admin'
 export const isStaff: Access = ({ req }) => staff(req) !== null;
 
 export const masterAdminField: FieldAccess = ({ req }) => hasRole(req, 'master-admin');
+
+/** For admin.hidden: settings only the Master admin can change stay out of Kitchen staff's dashboard. */
+export const hiddenFromKitchen = ({ user }: { user?: { role?: string | null } | null }) => user?.role !== 'master-admin';

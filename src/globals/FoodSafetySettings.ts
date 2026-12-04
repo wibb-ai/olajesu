@@ -1,6 +1,6 @@
 import type { Field, GlobalConfig } from 'payload';
 
-import { isMasterAdmin, isStaff } from '../access/roles';
+import { hiddenFromKitchen, isMasterAdmin, isStaff } from '../access/roles';
 import { logActivity } from '../lib/activity';
 import { DEFAULT_INDUCTION } from '../lib/training';
 import { DEFAULT_CLEANING, DEFAULT_CLOSING, DEFAULT_LIMITS, DEFAULT_OPENING, DEFAULT_RULES } from '../lib/foodSafety';
@@ -32,7 +32,7 @@ const checklist = (name: string, label: string, defaults: string[], description:
 export const FoodSafetySettings: GlobalConfig = {
   slug: 'food-safety-settings',
   label: 'Food safety settings',
-  admin: { group: 'Food safety' },
+  admin: { group: 'Settings', hidden: hiddenFromKitchen },
   access: { read: isStaff, update: isMasterAdmin },
   hooks: {
     afterChange: [

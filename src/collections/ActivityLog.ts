@@ -12,7 +12,7 @@ export const ActivityLog: CollectionConfig = {
   admin: {
     useAsTitle: 'action',
     defaultColumns: ['createdAt', 'action', 'details', 'staff'],
-    group: 'Admin',
+    group: 'Settings',
   },
   defaultSort: '-createdAt',
   access: {

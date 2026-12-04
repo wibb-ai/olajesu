@@ -19,6 +19,8 @@ export const FoodSafetyRecords: CollectionConfig = {
   labels: { singular: 'Food safety record', plural: 'Food safety records' },
   admin: {
     group: 'Food safety',
+    // Recorded on the kitchen Checks screen; read and printed from the Records screen.
+    hidden: true,
     useAsTitle: 'summary',
     defaultColumns: ['createdAt', 'kind', 'summary', 'outcome', 'recordedBy'],
     listSearchableFields: ['summary', 'action', 'note'],

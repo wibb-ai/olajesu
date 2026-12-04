@@ -152,6 +152,8 @@ export interface UserAuthOperations {
   };
 }
 /**
+ * Every Order, for looking things up. Day to day, move Orders on, print tickets and refund from the kitchen screens (/kitchen).
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "orders".
  */
@@ -183,7 +185,7 @@ export interface Order {
   addressCheck?: string | null;
   summary?: string | null;
   /**
-   * Ticked off on the kitchen’s packing list.
+   * When it was moved to Packed on the Orders board.
    */
   packedAt?: string | null;
   subtotal: number;
@@ -558,7 +560,7 @@ export interface FoodSafetyRecord {
   createdAt: string;
 }
 /**
- * Started from the kitchen Cook screen. Its temperatures are in the Food safety records.
+ * Started from the kitchen Checks screen. Its temperatures are in the Food safety records.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "batches".

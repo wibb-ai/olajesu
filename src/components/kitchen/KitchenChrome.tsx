@@ -10,7 +10,6 @@ import s from '../shop/shop.module.css';
 
 const TABS = [
   { href: '/kitchen/orders', label: 'Orders', roles: ['master-admin', 'kitchen'] },
-  { href: '/kitchen/cook', label: 'Cook', roles: ['master-admin', 'kitchen'] },
   { href: '/kitchen/deliver', label: 'Deliver', roles: ['master-admin', 'kitchen'] },
   { href: '/kitchen/menu', label: 'Menu', roles: ['master-admin', 'kitchen'] },
   { href: '/kitchen/checks', label: 'Checks', roles: ['master-admin', 'kitchen'] },
@@ -30,7 +29,7 @@ export function KitchenChrome({ role, name, wide = false, children }: { role: Ro
           {role && (
             <nav className={s.nav} aria-label="Kitchen">
               {name && <span className={s.navOptional} style={{ fontWeight: 600, color: 'var(--muted)' }}>{name}</span>}
-              <Link href="/admin">Dashboard</Link>
+              {role === 'master-admin' && <Link href="/admin">Dashboard</Link>}
               <SignOut />
             </nav>
           )}

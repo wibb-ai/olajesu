@@ -1,6 +1,6 @@
 import Link from 'next/link';
 
-import { ChecksScreen, type TodayRecord } from '../../../../components/kitchen/Checks';
+import { BatchPanel, ChecksScreen, type TodayRecord } from '../../../../components/kitchen/Checks';
 import { KitchenChrome } from '../../../../components/kitchen/KitchenChrome';
 import { StatusList } from '../../../../components/kitchen/Team';
 import s from '../../../../components/shop/shop.module.css';
@@ -15,7 +15,8 @@ import { longDay, requireStaff } from '../shared';
 export default async function Checks() {
   const { payload, staff } = await requireStaff(['master-admin', 'kitchen']);
   const day = londonToday();
-  const { rules, records, due } = await checksForDay(payload, day);
+  const { rules, records, due, batches } = await checksForDay(payload, day);
+  const meals = await payload.find({ collection: 'meals', overrideAccess: true, depth: 0, pagination: false, sort: 'sortOrder', select: { name: true }, where: { status: { not_equals: 'hidden' } } });
   // Training: the Master admin sees anyone needing attention; others see their own.
   const isMaster = staff.role === 'master-admin';
   const attention = isMaster ? (await teamWithStatus(payload, { activeOnly: true })).map(p => ({ name: p.name, items: needsAttention(p.status) })).filter(p => p.items.length) : [];
@@ -44,6 +45,7 @@ export default async function Checks() {
         Record each check as you do it. Saved records can’t be changed: use Correct to fix a mistake.
       </p>
       <ChecksScreen rules={rules} due={due.filter(d => staff.role === 'master-admin' || !d.masterOnly)} records={today} isMaster={staff.role === 'master-admin'} />
+      <BatchPanel meals={meals.docs.map(m => ({ id: m.id, name: m.name }))} batches={batches} cookMin={rules.limits.cookMin} />
       {isMaster && (
         <section className={s.panel}>
           <h2 className={s.panelTitle}>Staff training</h2>

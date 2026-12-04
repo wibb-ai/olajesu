@@ -1,6 +1,6 @@
 import type { GlobalConfig } from 'payload';
 
-import { isMasterAdmin, isStaff } from '../access/roles';
+import { hiddenFromKitchen, isMasterAdmin, isStaff } from '../access/roles';
 import { DEFAULT_HELP, DEFAULT_PRIVACY, DEFAULT_TERMS, type Section } from '../lib/legal';
 
 const strip = (rows: unknown) => JSON.stringify(((rows as Section[] | undefined) ?? []).map(r => ({ heading: r.heading, body: r.body })));
@@ -29,7 +29,7 @@ const sections = (name: string, label: string, defaultValue: Section[]) => ({
 export const SitePages: GlobalConfig = {
   slug: 'site-pages',
   label: 'Help, Terms and Privacy',
-  admin: { group: 'Admin' },
+  admin: { group: 'Settings', hidden: hiddenFromKitchen },
   access: { read: isStaff, update: isMasterAdmin },
   versions: { max: 50 },
   hooks: {

@@ -34,7 +34,8 @@ export const Orders: CollectionConfig = {
   labels: { singular: 'Order', plural: 'Orders' },
   admin: {
     useAsTitle: 'number',
-    defaultColumns: ['number', 'status', 'deliveryDate', 'total', 'createdAt'],
+    defaultColumns: ['number', 'customerName', 'status', 'deliveryDate', 'fulfilment', 'total'],
+    description: 'Every Order, for looking things up. Day to day, move Orders on, print tickets and refund from the kitchen screens (/kitchen).',
     group: 'Orders',
   },
   defaultSort: '-createdAt',
@@ -99,7 +100,7 @@ export const Orders: CollectionConfig = {
       name: 'packedAt',
       type: 'date',
       label: 'Packed',
-      admin: { position: 'sidebar', readOnly: true, date: { pickerAppearance: 'dayAndTime' }, description: 'Ticked off on the kitchen’s packing list.' },
+      admin: { position: 'sidebar', readOnly: true, date: { pickerAppearance: 'dayAndTime' }, description: 'When it was moved to Packed on the Orders board.' },
     },
     {
       type: 'row',

@@ -50,7 +50,7 @@ Money returned to the Customer's card through Stripe, for a whole Order or only 
 An optional cap, set by the Master admin, on how many of a Meal (or how many Meals in total) can be ordered for one delivery day. When it's reached, the Meal (or the day) shows as sold out. Blank means no limit.
 
 **Cook list, Packing list, Delivery list**
-The three kitchen lists for a delivery day, produced at the Cut-off: how many of each Meal and Option to cook; what goes in each Order; and where each Order goes, with delivery notes, in route order. Emailed to the kitchen and shown in the Admin Dashboard.
+The three kitchen lists for a delivery day, produced at the Cut-off: how many of each Meal and Option to cook; what goes in each Order; and where each Order goes, with delivery notes, in route order. Emailed to the kitchen at the Cut-off. On the kitchen screens, the Orders board shows the cooking totals ("What to cook") and each Order's contents, and Deliver shows the delivery list.
 
 **Kitchen inbox**
 The shared email address where Customer replies land and kitchen notifications go. Set in the Admin Dashboard.

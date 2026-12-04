@@ -89,6 +89,23 @@ function useNewOrderAlerts(newIds: number[]) {
     return () => clearInterval(timer);
   }, [router]);
 
+  // Keep the iPad's screen on while the board is open, so New Orders are seen and heard.
+  // The browser drops the lock when the tab is hidden, so take it again on return.
+  useEffect(() => {
+    let lock: WakeLockSentinel | null = null;
+    const take = () => {
+      if (document.visibilityState === 'visible' && 'wakeLock' in navigator) {
+        navigator.wakeLock.request('screen').then(l => (lock = l), () => {});
+      }
+    };
+    take();
+    document.addEventListener('visibilitychange', take);
+    return () => {
+      document.removeEventListener('visibilitychange', take);
+      void lock?.release();
+    };
+  }, []);
+
   // Browsers only allow sound after a tap, so the first tap anywhere wakes it up.
   useEffect(() => {
     if (!sound) return;

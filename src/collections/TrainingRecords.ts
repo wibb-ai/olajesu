@@ -18,6 +18,8 @@ export const TrainingRecords: CollectionConfig = {
   labels: { singular: 'Training record', plural: 'Training records' },
   admin: {
     group: 'Food safety',
+    // Added on the kitchen Team screen.
+    hidden: true,
     defaultColumns: ['person', 'kind', 'date', 'renewBy'],
     description: 'Never deleted. For a renewal, add a new record. Health details are never kept here, only whether someone is fit to work.',
   },

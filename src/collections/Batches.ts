@@ -3,7 +3,7 @@ import type { CollectionConfig } from 'payload';
 import { isMasterAdmin } from '../access/roles';
 
 /**
- * Batches (CONTEXT.md): one cooking run of a Meal. Started from the kitchen Cook screen with its
+ * Batches (CONTEXT.md): one cooking run of a Meal. Started from the kitchen Checks screen with its
  * cooking temperature; its cooling is recorded when it goes into the fridge. The use-by date is
  * the cook day plus the Meal's Shelf life.
  */
@@ -12,9 +12,11 @@ export const Batches: CollectionConfig = {
   labels: { singular: 'Batch', plural: 'Batches' },
   admin: {
     group: 'Food safety',
+    // Recorded on the kitchen Checks screen and shown in the Records diary.
+    hidden: true,
     useAsTitle: 'label',
     defaultColumns: ['label', 'day', 'useBy', 'recordedBy'],
-    description: 'Started from the kitchen Cook screen. Its temperatures are in the Food safety records.',
+    description: 'Started from the kitchen Checks screen. Its temperatures are in the Food safety records.',
   },
   defaultSort: '-createdAt',
   access: {
