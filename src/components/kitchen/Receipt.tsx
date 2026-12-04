@@ -56,7 +56,7 @@ export function openReceipt(id?: number) {
 /** A plain link to the ticket in a new tab: links aren't caught by pop-up blockers. */
 export function PrintButton({ id, className, children = 'Print' }: { id: number; className?: string; children?: ReactNode }) {
   return (
-    <a href={receiptUrl(id)} target="_blank" rel="noopener" className={className} style={{ textDecoration: 'none', display: 'inline-block' }}>
+    <a href={receiptUrl(id)} target="_blank" rel="noopener" className={className} style={{ textDecoration: 'none' }}>
       {children}
     </a>
   );
