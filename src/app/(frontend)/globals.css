@@ -19,3 +19,18 @@ body {
 .menu-tabs::-webkit-scrollbar {
   display: none;
 }
+
+/* Kitchen screens: the header (tabs, sign out) stays off printed pages such as the staff guide. */
+@media print {
+  .kitchen-no-print {
+    display: none !important;
+  }
+
+  .kitchen-print-page,
+  .kitchen-print-page main {
+    min-height: 0 !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    background: #fff !important;
+  }
+}

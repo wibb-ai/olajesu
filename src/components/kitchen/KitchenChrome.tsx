@@ -20,8 +20,8 @@ const TABS = [
 export function KitchenChrome({ role, name, wide = false, children }: { role: Role | null; name?: string; wide?: boolean; children: ReactNode }) {
   const path = usePathname();
   return (
-    <div className={`${s.page} ${display.variable}`} style={{ paddingBottom: 40 }}>
-      <header className={s.header}>
+    <div className={`${s.page} ${display.variable} kitchen-print-page`} style={{ paddingBottom: 40 }}>
+      <header className={`${s.header} kitchen-no-print`}>
         <div className={`${s.container} ${s.headerInner}`}>
           <Link href="/kitchen" aria-label="Kitchen home">
             <img src="/olajesu_logo.png" alt="OlaJesu" className={s.logo} />
@@ -29,6 +29,7 @@ export function KitchenChrome({ role, name, wide = false, children }: { role: Ro
           {role && (
             <nav className={s.nav} aria-label="Kitchen">
               {name && <span className={s.navOptional} style={{ fontWeight: 600, color: 'var(--muted)' }}>{name}</span>}
+              <Link href="/kitchen/guide">Guide</Link>
               {role === 'master-admin' && <Link href="/admin">Dashboard</Link>}
               <SignOut />
             </nav>
