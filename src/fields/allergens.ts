@@ -1,7 +1,7 @@
 import { APIError, type CollectionBeforeChangeHook, type Field } from 'payload';
 
 import { staff } from '../access/roles';
-import { ALLERGENS } from '../lib/allergens';
+import { ALLERGENS, DECLARABLE } from '../lib/allergens';
 
 export { ALLERGENS };
 
@@ -35,8 +35,8 @@ export const allergenFields: Field[] = [
     name: 'allergens',
     type: 'select',
     hasMany: true,
-    options: [...ALLERGENS],
-    admin: { description: 'Tick every one of the 14 allergens this contains.' },
+    options: [...DECLARABLE],
+    admin: { description: 'Tick every one of the 14 allergens this contains, plus Nutmeg if it is used.' },
   },
   {
     name: 'mayContain',

@@ -14,6 +14,6 @@ export async function POST(request: Request) {
   if (!staff) return json({ error: 'Please sign in again.' }, 401);
   if (staff.role !== 'master-admin') return json({ error: 'Only the Master admin can load the starter menu.' }, 403);
   const result = await loadStarterMenu(payload);
-  if (result.added.length) await logActivityAs(payload, staff.id, 'Starter menu loaded', `${result.added.length} added`);
+  if (result.added.length || result.filled.length) await logActivityAs(payload, staff.id, 'Starter menu loaded', `${result.added.length} added, ${result.filled.length} filled in`);
   return json(result);
 }

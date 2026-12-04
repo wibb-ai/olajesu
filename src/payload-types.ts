@@ -375,7 +375,7 @@ export interface Meal {
    */
   ingredients?: string | null;
   /**
-   * Tick every one of the 14 allergens this contains.
+   * Tick every one of the 14 allergens this contains, plus Nutmeg if it is used.
    */
   allergens?:
     | (
@@ -393,6 +393,7 @@ export interface Meal {
         | 'sesame'
         | 'soya'
         | 'sulphites'
+        | 'nutmeg'
       )[]
     | null;
   /**
@@ -454,7 +455,7 @@ export interface AddOn {
    */
   ingredients?: string | null;
   /**
-   * Tick every one of the 14 allergens this contains.
+   * Tick every one of the 14 allergens this contains, plus Nutmeg if it is used.
    */
   allergens?:
     | (
@@ -472,6 +473,7 @@ export interface AddOn {
         | 'sesame'
         | 'soya'
         | 'sulphites'
+        | 'nutmeg'
       )[]
     | null;
   /**

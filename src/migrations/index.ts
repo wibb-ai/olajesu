@@ -12,6 +12,7 @@ import * as migration_20261129_202842_food_safety from './20261129_202842_food_s
 import * as migration_20261129_212657_staff_training from './20261129_212657_staff_training';
 import * as migration_20261130_133723_help_terms_privacy from './20261130_133723_help_terms_privacy';
 import * as migration_20261201_232452_homepage_story_reviews from './20261201_232452_homepage_story_reviews';
+import * as migration_20261203_235342_nutmeg from './20261203_235342_nutmeg';
 
 export const migrations = [
   {
@@ -82,6 +83,11 @@ export const migrations = [
   {
     up: migration_20261201_232452_homepage_story_reviews.up,
     down: migration_20261201_232452_homepage_story_reviews.down,
-    name: '20261201_232452_homepage_story_reviews'
+    name: '20261201_232452_homepage_story_reviews',
+  },
+  {
+    up: migration_20261203_235342_nutmeg.up,
+    down: migration_20261203_235342_nutmeg.down,
+    name: '20261203_235342_nutmeg'
   },
 ];

@@ -7,7 +7,7 @@ import { PrintButton } from '../../../components/shop/PrintButton';
 import { ShopShell } from '../../../components/shop/ShopShell';
 import s from '../../../components/shop/shop.module.css';
 import { currentCustomer, summary } from '../../../lib/account';
-import { ALLERGENS } from '../../../lib/allergens';
+import { DECLARABLE } from '../../../lib/allergens';
 import { loadShopDelivery } from '../../../lib/deliverySettings';
 import { getMenu } from '../../../lib/menu';
 import { shopEnabled } from '../../../lib/shop';
@@ -63,7 +63,7 @@ export default async function AllergensPage() {
                   <thead>
                     <tr>
                       <th scope="col">{g.title === 'Meals' ? 'Meal' : 'Add-on'}</th>
-                      {ALLERGENS.map(a => (
+                      {DECLARABLE.map(a => (
                         <th key={a.value} scope="col" className={s.allergenHead}>
                           <span>{a.label}</span>
                         </th>
@@ -77,7 +77,7 @@ export default async function AllergensPage() {
                     {g.rows.map(r => (
                       <tr key={r.id}>
                         <th scope="row">{r.href ? <Link href={r.href}>{r.name}</Link> : r.name}</th>
-                        {ALLERGENS.map(a => {
+                        {DECLARABLE.map(a => {
                           const has = r.allergens.includes(a.value);
                           return (
                             <td key={a.value} className={has ? s.allergenYes : undefined} aria-label={`${a.label}: ${has ? 'contains' : 'no'}`}>

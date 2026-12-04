@@ -14,8 +14,9 @@ export default async function StarterMenuPage() {
       </h1>
       <p className={s.subtle} style={{ margin: '0 0 14px' }}>
         Adds the 8 launch Meals (Jollof Rice, Fried Rice and 6 soups and stews), their 8 Add-ons and the 5 and 10 Meal Packs, with the prices agreed for
-        launch. Anything already there is left exactly as it is. Everything arrives as &quot;Not on the menu&quot;: check each one, record its ingredients,
-        allergens and Allergen check, then set it to Available.
+        launch, with a draft of their ingredients and allergens. Anything already there is left as it is, except that blank ingredients and allergens get
+        the draft. The draft comes from typical recipes: correct it against your real recipes and every packet label (stock cubes and curry powder vary by
+        brand), then tick the Allergen check and set it to Available.
       </p>
       <LoadStarterMenu />
     </KitchenChrome>

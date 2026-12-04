@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 
-import { allergenLabel } from '../../lib/allergens';
+import { allergenLabel, isLegalAllergen } from '../../lib/allergens';
 import { type BasketPack, type Menu, type MenuMeal, mealById } from '../../lib/basket';
 import { shortCutoffLabel, shortDateLabel } from '../../lib/delivery';
 import { useShop } from './basketStore';
@@ -39,14 +39,21 @@ export function Ingredients({ text }: { text: string }) {
 }
 
 export function AllergenInfo({ allergens, mayContain }: { allergens: string[]; mayContain: string }) {
+  const legal = allergens.filter(isLegalAllergen);
+  const also = allergens.filter(a => !isLegalAllergen(a));
   return (
     <div className={s.allergenBox}>
-      {allergens.length ? (
+      {legal.length ? (
         <>
-          <b>Contains:</b> {allergens.map(allergenLabel).join(', ')}
+          <b>Contains:</b> {legal.map(allergenLabel).join(', ')}
         </>
       ) : (
         <>Contains none of the 14 allergens.</>
+      )}
+      {also.length > 0 && (
+        <div>
+          <b>Also contains:</b> {also.map(allergenLabel).join(', ')}
+        </div>
       )}
       {mayContain && (
         <div>

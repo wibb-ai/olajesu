@@ -13,14 +13,13 @@ export function LoadStarterMenu() {
   async function load() {
     setBusy(true);
     const res = await fetch('/api/kitchen/starter-menu', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }).catch(() => null);
-    const r = ((await res?.json().catch(() => null)) ?? { error: 'No connection. Try again; nothing was changed.' }) as { error?: string; added?: string[]; kept?: string[] };
+    const r = ((await res?.json().catch(() => null)) ?? { error: 'No connection. Try again; nothing was changed.' }) as { error?: string; added?: string[]; filled?: string[]; kept?: string[] };
     setBusy(false);
     if (r.error) return setMessage({ tone: 'warn', text: r.error });
     const added = r.added ?? [];
-    setMessage({
-      tone: 'ok',
-      text: added.length ? `Added ${added.length}: ${added.join(', ')}.` : 'Everything was already there, so nothing was changed.',
-    });
+    const filled = r.filled ?? [];
+    const parts = [added.length ? `Added ${added.length}: ${added.join(', ')}.` : '', filled.length ? `Filled in the draft allergens for ${filled.length}: ${filled.join(', ')}.` : ''];
+    setMessage({ tone: 'ok', text: parts.filter(Boolean).join(' ') || 'Everything was already there, so nothing was changed.' });
   }
 
   return (

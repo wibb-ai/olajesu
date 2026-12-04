@@ -1,11 +1,16 @@
 /**
  * The launch menu decided in the menu ticket (.scratch/meal-prep/issues/04-meal-prep-menu.md).
- * Safe to load more than once: anything that already exists (by name) is left alone.
+ * Safe to load more than once: anything that already exists (by name) is left alone, except that
+ * blank ingredients and allergens are filled in with the draft below.
  *
- * Everything starts as "Not on the menu": the kitchen must record ingredients, allergens and the
- * Allergen check for each Meal and Add-on before it can be made available.
+ * The ingredients and allergens are a DRAFT from typical recipes, for the kitchen to correct
+ * against the real recipes and packet labels. Stock cubes and curry powder vary by brand, so they
+ * are marked "check the packet". Nothing gets an Allergen check here: everything starts as
+ * "Not on the menu" until the kitchen ticks the check on each one.
  */
 import type { Payload } from 'payload';
+
+import type { Meal } from '../payload-types';
 
 const ADD_ONS = [
   { name: 'Eba', price: 3 },
@@ -27,6 +32,56 @@ const PROTEIN_OPTIONS = [
   { name: 'Beef', price: 12 },
   { name: 'Turkey', price: 15 },
 ];
+
+type Draft = { ingredients: string; allergens: NonNullable<Meal['allergens']> };
+
+const STOCK = 'stock cube (check the packet: usually CELERY)';
+const CURRY = 'curry powder (check the packet: often MUSTARD)';
+const SOUP = (extra: string): Draft => ({
+  ingredients: `${extra}, palm oil, assorted meat, dried FISH and stockfish (FISH), ground CRAYFISH, locust beans, scotch bonnet, onions, ${STOCK}, salt`,
+  allergens: ['celery', 'crustaceans', 'fish'],
+});
+
+const DRAFTS: Record<string, Draft> = {
+  'Jollof Rice': {
+    ingredients: `Long grain rice, tomatoes, tomato purée, red bell peppers, scotch bonnet, onions, vegetable oil, ${STOCK}, ${CURRY}, dried thyme, bay leaves, NUTMEG, salt. Protein if chosen: chicken, beef or turkey`,
+    allergens: ['celery', 'mustard', 'nutmeg'],
+  },
+  'Fried Rice': {
+    ingredients: `Long grain rice, carrots, green beans, peas, sweetcorn, green bell pepper, onions, vegetable oil, ${STOCK}, ${CURRY}, dried thyme, salt. Protein if chosen: chicken, beef or turkey`,
+    allergens: ['celery', 'mustard'],
+  },
+  'Egusi Soup': SOUP('Ground egusi (melon seeds), spinach'),
+  'Efo Riro': SOUP('Spinach, red bell peppers'),
+  'Okra Stew': SOUP('Fresh okra'),
+  'Bitter Leaf Soup': SOUP('Washed bitter leaf, cocoyam'),
+  Ayamase: {
+    ingredients: `Green bell peppers, green scotch bonnet, onions, bleached palm oil, locust beans, assorted meat, ground CRAYFISH, ${STOCK}, salt`,
+    allergens: ['celery', 'crustaceans'],
+  },
+  'Assorted Meat Stew': {
+    ingredients: `Tomatoes, red bell peppers, scotch bonnet, onions, vegetable oil, assorted meat, ${STOCK}, ${CURRY}, dried thyme, salt`,
+    allergens: ['celery', 'mustard'],
+  },
+  Eba: { ingredients: 'Garri (cassava), water', allergens: [] },
+  Amala: { ingredients: 'Yam flour, water', allergens: [] },
+  Semo: { ingredients: 'Semolina (WHEAT), water', allergens: ['gluten'] },
+  'Pounded Yam': { ingredients: 'Yam, water', allergens: [] },
+  Plantain: { ingredients: 'Ripe plantain, vegetable oil, salt', allergens: [] },
+  'Moi Moi': {
+    ingredients: `Peeled black-eyed beans, red bell peppers, scotch bonnet, onions, vegetable oil, ground CRAYFISH, boiled EGGS, ${STOCK}, salt`,
+    allergens: ['celery', 'crustaceans', 'eggs'],
+  },
+  'Extra protein': {
+    ingredients: `Chicken, beef or turkey, onions, dried thyme, ${STOCK}, ${CURRY}`,
+    allergens: ['celery', 'mustard'],
+  },
+  'Puff Puff (6 pieces)': { ingredients: 'WHEAT flour, sugar, yeast, water, NUTMEG, vegetable oil, salt', allergens: ['gluten', 'nutmeg'] },
+};
+
+type Blankable = { status?: string | null; ingredients?: string | null; allergens?: string[] | null; allergenCheck?: { checkedAt?: string | null } | null };
+/** Only fills items that are off the menu and have nothing recorded yet, so it never changes anything the kitchen has entered or checked. */
+const blank = (doc: Blankable) => doc.status === 'hidden' && !doc.ingredients?.trim() && !doc.allergens?.length && !doc.allergenCheck?.checkedAt;
 
 type SeedMeal = {
   name: string;
@@ -51,22 +106,34 @@ const MEALS: SeedMeal[] = [
 const STORAGE = 'Keep refrigerated at 5°C or below. Eat by the use-by date on the label.';
 const REHEATING = 'Remove the lid and microwave until piping hot all the way through, stirring halfway. Do not reheat more than once.';
 
-export type StarterMenuResult = { added: string[]; kept: string[] };
+export type StarterMenuResult = { added: string[]; filled: string[]; kept: string[] };
 
 export async function loadStarterMenu(payload: Payload): Promise<StarterMenuResult> {
-  const result: StarterMenuResult = { added: [], kept: [] };
+  const result: StarterMenuResult = { added: [], filled: [], kept: [] };
   const addOnIds = new Map<string, number>();
 
   for (const [i, addOn] of ADD_ONS.entries()) {
     const found = await payload.find({ collection: 'add-ons', where: { name: { equals: addOn.name } }, limit: 1, overrideAccess: true });
-    const doc = found.docs[0] ?? (await payload.create({ collection: 'add-ons', data: { ...addOn, status: 'hidden', sortOrder: i + 1 }, overrideAccess: true }));
+    const existing = found.docs[0];
+    const draft = DRAFTS[addOn.name];
+    if (existing && blank(existing as Blankable)) {
+      await payload.update({ collection: 'add-ons', id: existing.id, data: draft, overrideAccess: true });
+      result.filled.push(`Add-on: ${addOn.name}`);
+    } else if (existing) result.kept.push(`Add-on: ${addOn.name}`);
+    const doc = existing ?? (await payload.create({ collection: 'add-ons', data: { ...addOn, ...draft, status: 'hidden', sortOrder: i + 1 }, overrideAccess: true }));
+    if (!existing) result.added.push(`Add-on: ${addOn.name}`);
     addOnIds.set(addOn.name, doc.id);
-    (found.docs[0] ? result.kept : result.added).push(`Add-on: ${addOn.name}`);
   }
 
   for (const [i, meal] of MEALS.entries()) {
     const found = await payload.find({ collection: 'meals', where: { name: { equals: meal.name } }, limit: 1, overrideAccess: true });
-    if (found.docs[0]) {
+    const existing = found.docs[0];
+    if (existing && blank(existing as Blankable)) {
+      await payload.update({ collection: 'meals', id: existing.id, data: DRAFTS[meal.name], overrideAccess: true });
+      result.filled.push(`Meal: ${meal.name}`);
+      continue;
+    }
+    if (existing) {
       result.kept.push(`Meal: ${meal.name}`);
       continue;
     }
@@ -76,6 +143,7 @@ export async function loadStarterMenu(payload: Payload): Promise<StarterMenuResu
       overrideAccess: true,
       data: {
         ...meal,
+        ...DRAFTS[meal.name],
         addOns: offered,
         portionGrams: 500,
         shelfLifeDays: 2,

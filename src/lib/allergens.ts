@@ -18,4 +18,15 @@ export const ALLERGENS = [
 
 export type Allergen = (typeof ALLERGENS)[number]['value'];
 
-export const allergenLabel = (value: string) => ALLERGENS.find(a => a.value === value)?.label ?? value;
+/**
+ * Not one of the 14, but used in our cooking and asked about, so it is declared the same way:
+ * ticked on the Meal, shown in its own column on the Allergen table and under "Also contains".
+ */
+export const ALSO_DECLARED = [{ label: 'Nutmeg', value: 'nutmeg' }] as const;
+
+/** Everything the kitchen can tick: the 14, then the extras. */
+export const DECLARABLE = [...ALLERGENS, ...ALSO_DECLARED];
+
+export const isLegalAllergen = (value: string) => ALLERGENS.some(a => a.value === value);
+
+export const allergenLabel = (value: string) => DECLARABLE.find(a => a.value === value)?.label ?? value;
