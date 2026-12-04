@@ -60,7 +60,8 @@ export function StaffLogin() {
         setError(null);
         const res = await fetch('/api/users/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password }) }).catch(() => null);
         setBusy(false);
-        if (res?.ok) return router.replace('/kitchen');
+        // Master admins enter their two-step code first; Kitchen staff pass straight through.
+        if (res?.ok) return router.replace('/staff/two-step?next=%2Fkitchen');
         const data = (await res?.json().catch(() => ({}))) as { errors?: { message?: string }[] } | undefined;
         setError(data?.errors?.[0]?.message ?? 'That email or password didn’t work.');
       }}

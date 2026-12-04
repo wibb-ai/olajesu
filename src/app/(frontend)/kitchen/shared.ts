@@ -1,4 +1,5 @@
 import config from '@payload-config';
+import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { connection } from 'next/server';
 import { getPayload } from 'payload';
@@ -13,7 +14,8 @@ export async function requireStaff(roles: Role[]) {
   await connection();
   const payload = await getPayload({ config });
   const staff = await currentStaff(payload);
-  if (!staff) redirect('/kitchen/login');
+  // Signed in but no valid two-step pass (e.g. a Master admin who signed in again): enter the code.
+  if (!staff) redirect((await cookies()).has('payload-token') ? '/staff/two-step?next=%2Fkitchen' : '/kitchen/login');
   if (!roles.includes(staff.role)) redirect('/kitchen');
   return { payload, staff };
 }

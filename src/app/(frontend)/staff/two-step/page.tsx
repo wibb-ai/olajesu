@@ -16,7 +16,8 @@ export default async function TwoStepPage({ searchParams }: Props) {
   await connection();
   const next = safeNext((await searchParams).next);
   const { user, passed } = await signedInUser();
-  if (!user) redirect('/admin/login');
+  // Not signed in, or a switched-off login: sign in again (logging out first, so the dashboard can't loop back here).
+  if (!user) redirect(next.startsWith('/kitchen') ? '/kitchen/login' : '/admin/logout');
   if (user.role !== 'master-admin') redirect(`/api/staff/two-step/pass?next=${encodeURIComponent(next)}`);
   if (passed) redirect(next);
 

@@ -20,6 +20,11 @@ export function proxy(request: NextRequest) {
   // Signed in to the dashboard but no two-step pass yet: go and enter the code first. The real
   // check is in the access rules (src/access/roles.ts); this just sends people to the right page.
   const path = request.nextUrl.pathname;
+  // Payload shows "unauthorized" to a signed-in person whose pass is missing or from an earlier
+  // sign-in (the pass is tied to one session), so send them to enter the code instead.
+  if (/^\/admin\/unauthorized(\/|$)/.test(path) && request.cookies.has('payload-token')) {
+    return NextResponse.redirect(new URL('/staff/two-step?next=%2Fadmin', request.url));
+  }
   if (path.startsWith('/admin') && !ADMIN_OPEN.test(path) && request.cookies.has('payload-token') && !request.cookies.has('oj_staff_2fa')) {
     const url = new URL('/staff/two-step', request.url);
     url.searchParams.set('next', path + request.nextUrl.search);
