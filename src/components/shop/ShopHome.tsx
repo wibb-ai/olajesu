@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 
 import { fromPrice, gbp, type MenuMeal } from '../../lib/basket';
-import { daysLabel, scheduleText, shortCutoffLabel, windowsText } from '../../lib/delivery';
+import { arrivals, dateLabel, daysLabel, scheduleText, shortCutoffLabel, windowsText } from '../../lib/delivery';
 import type { Homepage, Review } from '../../lib/legal';
 import { useShop } from './basketStore';
 import { PackSlots, PhotoBox } from './parts';
@@ -67,7 +67,7 @@ function Hero() {
         <h1 className={s.h1}>
           Real Nigerian home cooking,
           <br />
-          <span className={s.accent}>ready in minutes.</span>
+          <span className={s.accent}>ready when you are.</span>
         </h1>
         <p className={s.heroText}>Jollof, egusi, efo riro and more, cooked fresh in our Manchester kitchen and delivered chilled to your door. Heat, eat, feel at home.</p>
         <div className={s.heroButtons}>
@@ -338,33 +338,82 @@ function Delivery() {
   const fees = delivery.areas.map(a => a.fee);
   const free = delivery.areas.map(a => a.freeOver).filter((n): n is number => n !== null);
   const feeText = !fees.length ? 'Areas to come' : Math.min(...fees) === Math.max(...fees) ? (fees[0] ? gbpPounds(fees[0]) : 'Free') : `From ${gbpPounds(Math.min(...fees))}`;
-  const cards: [string, string, string][] = [
-    [
-      `Delivery ${daysLabel(delivery.days.map(d => d.day))}`,
-      `${scheduleText(delivery.days)} ${first ? `Next: order by ${shortCutoffLabel(first.cutoff)}. ` : ''}${windowsText(delivery) ? `We deliver ${windowsText(delivery)}. ` : ''}${
-        delivery.areas.length ? `Delivering to ${delivery.areas.map(a => a.name).join(', ')}.` : 'Delivery areas to come.'
-      }${free.length ? ` Free delivery from ${gbpPounds(Math.min(...free))}.` : ''}`,
-      feeText,
-    ],
+  const week = arrivals(delivery.days);
+  const times = windowsText(delivery);
+  const facts: [string, string][] = [
+    ['Times', times ? times[0].toUpperCase() + times.slice(1) : ''],
+    ['Area', delivery.areas.length ? delivery.areas.map(a => a.name).join(', ') : 'Areas to come'],
+    ['Free delivery', free.length ? `On orders over ${gbpPounds(Math.min(...free))}` : ''],
   ];
-  if (delivery.collection.enabled)
-    cards.push(['Collect from the kitchen', `Pick up from ${delivery.collection.address || 'our kitchen'}${delivery.collection.times ? `, ${delivery.collection.times}` : ''}.`, 'Free']);
   return (
     <section className={s.section}>
       <div className={s.eyebrow}>How it gets to you</div>
       <h2 className={`${s.h2} ${s.upper}`}>We bring the kitchen to you</h2>
       <div className={s.deliveryGrid}>
-        {cards.map(([title, text, price]) => (
-          <div key={title} className={s.deliveryCard}>
-            <div className={s.deliveryTop}>
-              <span>{title}</span>
-              <span className={s.accentOrange}>{price}</span>
-            </div>
-            <div className={s.small} style={{ marginTop: 4 }}>
-              {text}
-            </div>
+        <div className={s.deliveryCard}>
+          <div className={s.deliveryTop}>
+            <span>Delivery {daysLabel(delivery.days.map(d => d.day))}</span>
+            <span className={s.accentOrange}>{feeText}</span>
           </div>
-        ))}
+
+          {first && (
+            <div className={s.nextDelivery}>
+              <span className={s.nextLabel}>Next delivery</span>
+              <strong>{dateLabel(first.date)}</strong>
+              <span>Order by {shortCutoffLabel(first.cutoff)}</span>
+            </div>
+          )}
+
+          {week.some(w => w.arrives) && (
+            <>
+              <div className={s.weekLabel}>When it arrives</div>
+              <div className={s.week}>
+                {week.map(w => (
+                  <div key={w.order} className={`${s.weekDay} ${w.sameDay ? s.weekSameDay : ''}`}>
+                    <span className={s.weekOrder}>{w.order}</span>
+                    <span className={s.weekArrow} aria-hidden>
+                      ↓
+                    </span>
+                    <span className={s.weekArrives}>{w.sameDay ? 'Same day' : (w.arrives ?? 'n/a')}</span>
+                  </div>
+                ))}
+              </div>
+              <p className={s.weekNote}>{scheduleText(delivery.days)}</p>
+            </>
+          )}
+
+          <dl className={s.deliveryFacts}>
+            {facts
+              .filter(([, v]) => v)
+              .map(([k, v]) => (
+                <div key={k}>
+                  <dt>{k}</dt>
+                  <dd>{v}</dd>
+                </div>
+              ))}
+          </dl>
+
+          {delivery.collection.enabled && (
+            <div className={s.collectRow}>
+              <div className={s.deliveryTop}>
+                <span>Collect from the kitchen</span>
+                <span className={s.accentOrange}>Free</span>
+              </div>
+              <dl className={s.deliveryFacts}>
+                <div>
+                  <dt>Where</dt>
+                  <dd>{delivery.collection.address || 'Our kitchen'}</dd>
+                </div>
+                {delivery.collection.times && (
+                  <div>
+                    <dt>When</dt>
+                    <dd>{delivery.collection.times}</dd>
+                  </div>
+                )}
+              </dl>
+            </div>
+          )}
+        </div>
       </div>
       {delivery.draft && <p className={s.note}>Delivery days, areas and fees may still change before launch.</p>}
     </section>

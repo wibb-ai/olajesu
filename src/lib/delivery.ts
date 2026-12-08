@@ -198,9 +198,30 @@ export function scheduleText(days: DayRule[]) {
     parts.push(`Order by ${ruleHour(h)}${on} and we deliver ${later}.`);
   }
   for (const [, group] of groupBy(days.filter(d => d.cutoffDaysBefore === 0), d => String(d.cutoffHour))) {
-    parts.push(`On ${daysLabel(group.map(d => d.day))}, order by ${ruleHour(group[0].cutoffHour)} for same-day delivery.`);
+    parts.push(`${daysLabel(group.map(d => d.day))}: order by ${ruleHour(group[0].cutoffHour)} for same-day delivery.`);
   }
   return parts.join(' ');
+}
+
+export type Arrival = { order: string; arrives: string | null; sameDay: boolean };
+
+/**
+ * For each day of the week, Monday first, the earliest day an order arrives.
+ * Days with same-day delivery are marked sameDay (order before their Cut-off).
+ * Other days assume an evening order: in time for a day k ahead if its Cut-off is still to come.
+ */
+export function arrivals(days: DayRule[]): Arrival[] {
+  return [1, 2, 3, 4, 5, 6, 0].map(order => {
+    const own = days.find(r => r.day === order);
+    if (own?.cutoffDaysBefore === 0) return { order: WEEKDAY[order], arrives: WEEKDAY[order], sameDay: true };
+    for (let k = 1; k < 8; k++) {
+      const rule = days.find(r => r.day === (order + k) % 7);
+      const left = rule ? k - rule.cutoffDaysBefore : -1;
+      if (rule && (left > 0 || (left === 0 && rule.cutoffHour > 18)))
+        return { order: WEEKDAY[order], arrives: WEEKDAY[(order + k) % 7], sameDay: false };
+    }
+    return { order: WEEKDAY[order], arrives: null, sameDay: false };
+  });
 }
 
 /** Delivery times for the shop: "12pm to 8pm (Saturday and Sunday 4pm to 8pm)". */

@@ -658,6 +658,7 @@
 .deliveryGrid {
   display: grid;
   gap: 12px;
+  max-width: 720px;
 }
 
 .deliveryCard {
@@ -671,6 +672,117 @@
   display: flex;
   justify-content: space-between;
   font-weight: 800;
+}
+.nextDelivery {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--green);
+  color: var(--white);
+  font-size: 14px;
+}
+.nextDelivery strong {
+  font-size: 16px;
+}
+.nextDelivery span:last-child {
+  color: var(--amber);
+  font-weight: 700;
+}
+.nextLabel {
+  flex-basis: 100%;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+.weekLabel {
+  margin-top: 18px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tan);
+}
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 8px;
+}
+.weekDay {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 2px;
+  border-radius: 10px;
+  background: var(--cream);
+  text-align: center;
+}
+.weekOrder {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--muted);
+}
+.weekArrow {
+  font-size: 12px;
+  line-height: 1;
+  color: var(--tan);
+}
+.weekArrives {
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--green);
+}
+.weekSameDay {
+  background: #fbe3cf;
+}
+.weekSameDay .weekArrives {
+  color: var(--jollof);
+  font-size: 11px;
+}
+.weekNote {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.collectRow {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 2px dashed var(--border);
+}
+.collectRow .deliveryFacts {
+  margin-top: 10px;
+}
+.deliveryFacts {
+  margin: 16px 0 0;
+  border-top: 1px solid var(--border);
+}
+.deliveryFacts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+.deliveryFacts > div:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.deliveryFacts dt {
+  font-weight: 800;
+}
+.deliveryFacts dd {
+  margin: 0;
+  color: var(--muted);
+  text-align: right;
 }
 
 .note {
@@ -1040,9 +1152,6 @@
   .heroButtons {
     flex-direction: row;
     justify-content: center;
-  }
-  .deliveryGrid {
-    grid-template-columns: 1fr 1fr;
   }
   .footerGrid {
     grid-template-columns: 2fr 1fr 1fr;
