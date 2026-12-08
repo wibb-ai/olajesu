@@ -235,7 +235,7 @@ export interface Order {
   phone?: string | null;
   deliveryAddress?: string | null;
   /**
-   * From the Customer’s Account.
+   * Given by the Customer at checkout.
    */
   deliveryNotes?: string | null;
   /**
