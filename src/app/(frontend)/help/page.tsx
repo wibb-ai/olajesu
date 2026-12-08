@@ -8,7 +8,7 @@ import { getPayload } from 'payload';
 import { DocShell, LegalText } from '../../../components/shop/LegalText';
 import s from '../../../components/shop/shop.module.css';
 import { businessConfig, whatsappLink } from '../../../config/businessConfig';
-import { cutoffLabel, dateLabel } from '../../../lib/delivery';
+import { cutoffLabel, dateLabel, scheduleText } from '../../../lib/delivery';
 import { getDeliveryRules, shopDates } from '../../../lib/deliverySettings';
 import { getSitePages } from '../../../lib/legalServer';
 import { shopEnabled } from '../../../lib/shop';
@@ -46,18 +46,19 @@ export default async function HelpPage() {
       <section className={s.doc}>
         <h2 className={s.panelTitle}>Delivery days and Cut-offs</h2>
         {rules.draft && <p className={s.note}>Delivery days, areas and fees may still change before launch.</p>}
+        <p>{scheduleText(rules.days)}</p>
         {dates.length ? (
           <ul>
             {dates.map(d => (
               <li key={d.date}>
                 <b>{dateLabel(d.date)}</b>: {d.full ? 'fully booked' : `order by ${cutoffLabel(d.cutoff)}`}
+                {d.window && `. Delivered ${d.window}.`}
               </li>
             ))}
           </ul>
         ) : (
           <p>No delivery days are open for ordering right now.</p>
         )}
-        {rules.deliveryWindow && <p>Delivery window: {rules.deliveryWindow}</p>}
       </section>
 
       <section className={s.doc}>

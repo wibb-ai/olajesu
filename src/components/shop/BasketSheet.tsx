@@ -275,7 +275,7 @@ function HowAndWhen() {
       {day && (
         <div className={s.subtle}>
           Order by {shortCutoffLabel(day.cutoff)}. You can cancel for a full refund until then.
-          {fulfilment === 'delivery' && delivery.deliveryWindow && ` We deliver ${delivery.deliveryWindow}.`}
+          {fulfilment === 'delivery' && day.window && ` We deliver ${day.window}.`}
         </div>
       )}
 

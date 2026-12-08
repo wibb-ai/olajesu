@@ -13,8 +13,10 @@ import { sendCutoffLists, sendOrderConfirmation } from '../../../../lib/orderEma
 import { shopEnabled } from '../../../../lib/shop';
 
 /**
- * Run once a day by Vercel Cron (vercel.json), after the evening Cut-off.
- * - On Cut-off day, emails the kitchen the Cook, Packing and Delivery lists.
+ * Run twice a day by Vercel Cron (vercel.json): just after midnight and just after 12 noon (UTC,
+ * so 1:15am and 1:15pm in summer), after the midnight and same-day noon Cut-offs. Every step is
+ * safe to repeat: each send is recorded or de-duplicated, so the second run only catches up.
+ * - After each Cut-off, emails the kitchen the Cook, Packing and Delivery lists.
  * - Emails the kitchen any food safety checks missed on the last Kitchen day.
  * - On Mondays, emails the kitchen any training expired or renewing within 30 days.
  * - Every day, retries any paid Order's confirmation email that failed to send.

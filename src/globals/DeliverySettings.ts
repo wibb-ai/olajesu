@@ -14,8 +14,12 @@ export const WEEKDAYS = [
   { label: 'Sunday', value: '0' },
 ];
 
-// The daily job sends the kitchen lists at about 8:15pm UK time, so a Cut-off can't be later.
-const HOURS = Array.from({ length: 15 }, (_, i) => i + 6).map(h => ({ label: h < 12 ? `${h}am` : h === 12 ? '12 noon' : `${h - 12}pm`, value: String(h) }));
+// 6am to 8pm, or midnight at the end of the day. The daily job sends the kitchen lists just after
+// midnight and just after 12 noon, so those two Cut-offs get their lists straight away.
+const HOURS = [
+  ...Array.from({ length: 15 }, (_, i) => i + 6).map(h => ({ label: h < 12 ? `${h}am` : h === 12 ? '12 noon' : `${h - 12}pm`, value: String(h) })),
+  { label: 'Midnight (end of the day)', value: '24' },
+];
 
 /**
  * The delivery rules (capacity ticket: editable settings, values chosen before launch):
@@ -49,16 +53,34 @@ export const DeliverySettings: GlobalConfig = {
       label: 'Delivery days',
       minRows: 1,
       labels: { singular: 'Delivery day', plural: 'Delivery days' },
-      admin: { description: 'Each day you deliver, and its Cut-off: the latest time to order or cancel. After it, cooking starts.' },
+      admin: {
+        description:
+          'Each day you deliver, and its Cut-off: the latest time to order or cancel. After it, cooking starts. 0 days before means same-day delivery. The kitchen lists are emailed just after midnight and just after 12 noon.',
+      },
       defaultValue: [{ day: '6', cutoffDaysBefore: 2, cutoffHour: '20' }],
       fields: [
         {
           type: 'row',
           fields: [
             { name: 'day', type: 'select', required: true, options: WEEKDAYS, label: 'Day' },
-            { name: 'cutoffDaysBefore', type: 'number', required: true, min: 1, max: 6, defaultValue: 2, label: 'Cut-off, days before' },
-            { name: 'cutoffHour', type: 'select', required: true, options: HOURS, defaultValue: '20', label: 'Cut-off time' },
+            { name: 'cutoffDaysBefore', type: 'number', required: true, min: 0, max: 6, defaultValue: 2, label: 'Cut-off, days before' },
+            {
+              name: 'cutoffHour',
+              type: 'select',
+              required: true,
+              options: HOURS,
+              defaultValue: '20',
+              label: 'Cut-off time',
+              validate: (value: unknown, { siblingData }: { siblingData: { cutoffDaysBefore?: number | null } }) =>
+                siblingData?.cutoffDaysBefore === 0 && Number(value) >= 24 ? 'A same-day Cut-off must be before midnight.' : true,
+            },
           ],
+        },
+        {
+          name: 'window',
+          type: 'text',
+          label: 'Delivery times, if different',
+          admin: { description: 'Only if this day isn’t the usual Delivery times below, e.g. "4pm to 8pm" for same-day delivery.' },
         },
       ],
     },
@@ -113,7 +135,7 @@ export const DeliverySettings: GlobalConfig = {
       name: 'deliveryWindow',
       type: 'text',
       label: 'Delivery times',
-      admin: { description: 'Told to Customers, e.g. "between 10am and 4pm".' },
+      admin: { description: 'The usual times, told to Customers, e.g. "12pm to 8pm". A delivery day can have its own.' },
     },
     {
       name: 'failedDelivery',

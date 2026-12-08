@@ -1137,13 +1137,18 @@ export interface DeliverySetting {
    */
   draft?: boolean | null;
   /**
-   * Each day you deliver, and its Cut-off: the latest time to order or cancel. After it, cooking starts.
+   * Each day you deliver, and its Cut-off: the latest time to order or cancel. After it, cooking starts. 0 days before means same-day delivery. The kitchen lists are emailed just after midnight and just after 12 noon.
    */
   deliveryDays?:
     | {
         day: '1' | '2' | '3' | '4' | '5' | '6' | '0';
         cutoffDaysBefore: number;
-        cutoffHour: '6' | '7' | '8' | '9' | '10' | '11' | '12' | '13' | '14' | '15' | '16' | '17' | '18' | '19' | '20';
+        cutoffHour:
+          '6' | '7' | '8' | '9' | '10' | '11' | '12' | '13' | '14' | '15' | '16' | '17' | '18' | '19' | '20' | '24';
+        /**
+         * Only if this day isn’t the usual Delivery times below, e.g. "4pm to 8pm" for same-day delivery.
+         */
+        window?: string | null;
         id?: string | null;
       }[]
     | null;
@@ -1180,7 +1185,7 @@ export interface DeliverySetting {
       }[]
     | null;
   /**
-   * Told to Customers, e.g. "between 10am and 4pm".
+   * The usual times, told to Customers, e.g. "12pm to 8pm". A delivery day can have its own.
    */
   deliveryWindow?: string | null;
   /**
@@ -1426,6 +1431,7 @@ export interface DeliverySettingsSelect<T extends boolean = true> {
         day?: T;
         cutoffDaysBefore?: T;
         cutoffHour?: T;
+        window?: T;
         id?: T;
       };
   closedDates?:

@@ -2,7 +2,7 @@ import type { Payload, PayloadRequest } from 'payload';
 
 import { businessConfig } from '../config/businessConfig';
 import type { Order } from '../payload-types';
-import { cutoffFor, cutoffLabel, DEFAULT_RULES, shortCutoffLabel, type DeliveryRules } from './delivery';
+import { cutoffFor, cutoffLabel, DEFAULT_RULES, shortCutoffLabel, windowFor, type DeliveryRules } from './delivery';
 import { getDeliveryRules } from './deliverySettings';
 import { C, card, darkPanel, emailLayout, escapeHtml as e, moneyRow, muted, para, sendEmail, site, table } from './email';
 import type { OrderItem, OrderMeal } from './orders';
@@ -24,8 +24,8 @@ const firstName = (o: Order) => (o.customerName ?? '').trim().split(/\s+/)[0] ||
 
 export type Settings = { kitchenInbox?: string | null; emailEachOrder?: boolean | null; kitchenNote?: string | null };
 /** The parts of the delivery rules the Customer is told. */
-export type DeliveryText = Pick<DeliveryRules, 'deliveryWindow' | 'failedDelivery' | 'collection'>;
-const NO_DELIVERY_TEXT: DeliveryText = { deliveryWindow: '', failedDelivery: '', collection: { enabled: false, address: '', times: '' } };
+export type DeliveryText = Pick<DeliveryRules, 'days' | 'deliveryWindow' | 'failedDelivery' | 'collection'>;
+const NO_DELIVERY_TEXT: DeliveryText = { days: [], deliveryWindow: '', failedDelivery: '', collection: { enabled: false, address: '', times: '' } };
 
 /** Pass `req` from inside a hook, so the read joins that change's database transaction. */
 async function settings(payload: Payload, req?: PayloadRequest): Promise<Settings> {
@@ -91,7 +91,7 @@ export function confirmationEmail(order: Order, s: Settings, d: DeliveryText = N
   const collect = collecting(order);
   const cutoff = orderCutoff(order);
   const how = collect ? 'Collection' : 'Delivery';
-  const times = collect ? d.collection.times : d.deliveryWindow;
+  const times = collect ? d.collection.times : windowFor(d, order.deliveryDate);
 
   const html = emailLayout({
     preheader: `Order ${order.number} is booked in for ${day}. Here's everything you need.`,

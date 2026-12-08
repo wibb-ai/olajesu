@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 
 import { fromPrice, gbp, type MenuMeal } from '../../lib/basket';
-import { shortCutoffLabel } from '../../lib/delivery';
+import { daysLabel, scheduleText, shortCutoffLabel, windowsText } from '../../lib/delivery';
 import type { Homepage, Review } from '../../lib/legal';
 import { useShop } from './basketStore';
 import { PackSlots, PhotoBox } from './parts';
@@ -191,7 +191,7 @@ function MenuSection() {
     <section id="menu" className={s.section} style={{ scrollMarginTop: 70 }}>
       <div className={s.eyebrow}>The menu</div>
       <h2 className={s.h2}>
-        This week&apos;s <span className={s.accent}>pots</span>
+        Our <span className={s.accent}>pots</span>
       </h2>
 
       {activePack && (
@@ -268,7 +268,7 @@ function Standard() {
         <div className={s.standardGrid}>
           {[
             ['500 g', 'A generous portion', 'One proper meal, not a snack box.'],
-            ['Fresh', 'Cooked each week', 'Never frozen, never shipped across the country.'],
+            ['Fresh', 'Cooked for every delivery', 'Never frozen, never shipped across the country.'],
             ['14', 'Allergens on every label', 'Full ingredients on every Meal page and on the pack.'],
             ['Minutes', 'From fridge to plate', 'Reheat in the microwave until piping hot.'],
           ].map(([big, title, text]) => (
@@ -334,15 +334,14 @@ const gbpPounds = (n: number) => `£${n.toFixed(2).replace(/\.00$/, '')}`;
 
 function Delivery() {
   const { delivery } = useShop();
-  const days = [...new Set(delivery.dates.map(d => new Date(`${d.date}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'Europe/London' })))];
   const first = delivery.dates[0];
   const fees = delivery.areas.map(a => a.fee);
   const free = delivery.areas.map(a => a.freeOver).filter((n): n is number => n !== null);
   const feeText = !fees.length ? 'Areas to come' : Math.min(...fees) === Math.max(...fees) ? (fees[0] ? gbpPounds(fees[0]) : 'Free') : `From ${gbpPounds(Math.min(...fees))}`;
   const cards: [string, string, string][] = [
     [
-      `${days.length ? days.join(' and ') : 'Weekly'} delivery`,
-      `${first ? `Order by ${shortCutoffLabel(first.cutoff)} for the next one. ` : ''}${delivery.deliveryWindow ? `We deliver ${delivery.deliveryWindow}. ` : ''}${
+      `Delivery ${daysLabel(delivery.days.map(d => d.day))}`,
+      `${scheduleText(delivery.days)} ${first ? `Next: order by ${shortCutoffLabel(first.cutoff)}. ` : ''}${windowsText(delivery) ? `We deliver ${windowsText(delivery)}. ` : ''}${
         delivery.areas.length ? `Delivering to ${delivery.areas.map(a => a.name).join(', ')}.` : 'Delivery areas to come.'
       }${free.length ? ` Free delivery from ${gbpPounds(Math.min(...free))}.` : ''}`,
       feeText,

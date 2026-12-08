@@ -34,6 +34,9 @@ _Avoid_: status (also covers payment, cancellation and refunds)
 **Cut-off**
 The latest time an Order can be placed, or cancelled, for a given delivery day. After it, cooking starts. Its day and time are set by the delivery rules, and an Order keeps the Cut-off it was placed under even if the rules change later.
 
+**Same-day delivery**
+A delivery day whose Cut-off falls on that same day, so an Order placed that morning is delivered that afternoon, with its own delivery times. Used at weekends; on other days the Cut-off is days ahead. A Customer can always choose any open delivery day, not only the earliest.
+
 **Delivery area**
 A named group of postcode districts the kitchen delivers to, with its own delivery fee and an optional Order total from which delivery is free. A Customer outside every Delivery area can only choose Collection.
 
@@ -50,7 +53,7 @@ Money returned to the Customer's card through Stripe, for a whole Order or only 
 An optional cap, set by the Master admin, on how many of a Meal (or how many Meals in total) can be ordered for one delivery day. When it's reached, the Meal (or the day) shows as sold out. Blank means no limit.
 
 **Cook list, Packing list, Delivery list**
-The three kitchen lists for a delivery day, produced at the Cut-off: how many of each Meal and Option to cook; what goes in each Order; and where each Order goes, with delivery notes, in route order. Emailed to the kitchen at the Cut-off. On the kitchen screens, the Orders board shows the cooking totals ("What to cook") and each Order's contents, and Deliver shows the delivery list.
+The three kitchen lists for a delivery day, produced at the Cut-off: how many of each Meal and Option to cook; what goes in each Order; and where each Order goes, with delivery notes, in route order. Emailed to the kitchen shortly after the Cut-off. On the kitchen screens, the Orders board shows the cooking totals ("What to cook") and each Order's contents, and Deliver shows the delivery list.
 
 **Kitchen inbox**
 The shared email address where Customer replies land and kitchen notifications go. Set in the Admin Dashboard.

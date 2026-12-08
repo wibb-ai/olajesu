@@ -66,6 +66,7 @@ function sample(over: Partial<Order> = {}): Order {
 }
 
 const DELIVERY = {
+  days: [],
   deliveryWindow: 'between 10am and 4pm',
   failedDelivery: 'If no one is in, we’ll call you. If we can’t reach you, we take your Meals back and you can collect them the same day.',
   collection: { enabled: true, address: 'Unit 3, 20-22 Mary Street, Manchester M3 1DZ', times: 'between 12 noon and 6pm' },

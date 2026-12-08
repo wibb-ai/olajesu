@@ -7,7 +7,11 @@
  * since the server runs in UTC.
  */
 
-export type DayRule = { day: number; cutoffDaysBefore: number; cutoffHour: number };
+/**
+ * A delivery day and its Cut-off. `cutoffDaysBefore` 0 is same-day delivery; `cutoffHour` 24 is
+ * midnight at the end of that day. `window` is that day's delivery times, if not the usual ones.
+ */
+export type DayRule = { day: number; cutoffDaysBefore: number; cutoffHour: number; window?: string };
 export type Area = { name: string; fee: number; freeOver: number | null; postcodes: string[] };
 export type DeliveryRules = {
   draft: boolean;
@@ -22,7 +26,7 @@ export type DeliveryRules = {
 export type Fulfilment = 'delivery' | 'collection';
 
 /** Used until the settings are saved for the first time: Saturday delivery, Cut-off Thursday 8pm. */
-export const DEFAULT_DAY: DayRule = { day: 6, cutoffDaysBefore: 2, cutoffHour: 20 };
+export const DEFAULT_DAY: DayRule = { day: 6, cutoffDaysBefore: 2, cutoffHour: 20, window: '' };
 export const DEFAULT_RULES: DeliveryRules = {
   draft: true,
   days: [DEFAULT_DAY],
@@ -74,12 +78,22 @@ const ruleFor = (rules: DeliveryRules, iso: string) => rules.days.find(r => r.da
  */
 export function cutoffFor(rules: DeliveryRules, deliveryDate: string) {
   const rule = ruleFor(rules, deliveryDate) ?? DEFAULT_DAY;
-  const [y, m, d] = addDays(deliveryDate, -rule.cutoffDaysBefore).split('-').map(Number);
-  return londonTime(y, m, d, rule.cutoffHour);
+  // Midnight is the start of the next day, so the date rolls over rather than the hour.
+  const midnight = rule.cutoffHour >= 24;
+  const [y, m, d] = addDays(deliveryDate, -rule.cutoffDaysBefore + (midnight ? 1 : 0)).split('-').map(Number);
+  return londonTime(y, m, d, midnight ? 0 : rule.cutoffHour);
+}
+
+/** Delivery times read mid-sentence: "We deliver 12pm to 8pm", never "We deliver Between...". */
+const midSentence = (s: string) => s.trim().replace(/^(Between|From)\b/, w => w.toLowerCase());
+
+/** The delivery times for a date: its own day's, else the usual ones. */
+export function windowFor(rules: Pick<DeliveryRules, 'days' | 'deliveryWindow'>, deliveryDate: string) {
+  return midSentence(ruleFor(rules as DeliveryRules, deliveryDate)?.window || rules.deliveryWindow || '');
 }
 
 /** A delivery date still open for Orders, with its Cut-off. */
-export type OpenDate = { date: string; cutoff: string };
+export type OpenDate = { date: string; cutoff: string; window: string };
 
 /** The next delivery dates whose Cut-off hasn't passed, skipping closed dates, soonest first. */
 export function openDates(rules: DeliveryRules, now = new Date(), count = 4): OpenDate[] {
@@ -90,7 +104,7 @@ export function openDates(rules: DeliveryRules, now = new Date(), count = 4): Op
     const date = addDays(today, i);
     if (!ruleFor(rules, date) || closed.has(date)) continue;
     const cutoff = cutoffFor(rules, date);
-    if (cutoff > now) out.push({ date, cutoff: cutoff.toISOString() });
+    if (cutoff > now) out.push({ date, cutoff: cutoff.toISOString(), window: windowFor(rules, date) });
   }
   return out;
 }
@@ -137,16 +151,66 @@ const hourLabel = (d: Date) => {
   return h === 0 ? 'midnight' : h === 12 ? '12 noon' : h < 12 ? `${h}am` : `${h - 12}pm`;
 };
 
-/** "Thursday 3 December, 8pm" */
+/** A midnight Cut-off is named by the day it ends ("Monday, midnight"), not the day it starts. */
+const dayOf = (d: Date) => (hourLabel(d) === 'midnight' ? new Date(d.getTime() - 60_000) : d);
+
+/** "Thursday 3 December, 8pm" or "Monday 7 December, midnight" */
 export const cutoffLabel = (cutoff: Date | string) => {
   const d = new Date(cutoff);
-  return `${fmt(d, { weekday: 'long', day: 'numeric', month: 'long' })}, ${hourLabel(d)}`;
+  return `${fmt(dayOf(d), { weekday: 'long', day: 'numeric', month: 'long' })}, ${hourLabel(d)}`;
 };
-/** "Thu 8pm" */
+/** "Thu 8pm" or "Mon midnight" */
 export const shortCutoffLabel = (cutoff: Date | string) => {
   const d = new Date(cutoff);
-  return `${fmt(d, { weekday: 'short' })} ${hourLabel(d)}`;
+  return `${fmt(dayOf(d), { weekday: 'short' })} ${hourLabel(d)}`;
 };
+
+const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const ruleHour = (h: number) => (h >= 24 ? 'midnight' : h === 12 ? '12 noon' : h < 12 ? `${h}am` : `${h - 12}pm`);
+
+/** "Tuesday to Sunday", or "Tuesday, Thursday and Saturday", weeks starting on Monday. */
+export function daysLabel(days: number[]) {
+  const sorted = [...new Set(days)].sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7));
+  if (!sorted.length) return '';
+  const run = sorted.every((d, i) => i === 0 || (sorted[i - 1] + 1) % 7 === d);
+  if (run && sorted.length > 2) return `${DAY_NAMES[sorted[0]]} to ${DAY_NAMES[sorted[sorted.length - 1]]}`;
+  const names = sorted.map(d => DAY_NAMES[d]);
+  return names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+}
+
+const groupBy = <T,>(items: T[], key: (t: T) => string) => {
+  const out = new Map<string, T[]>();
+  for (const i of items) out.set(key(i), [...(out.get(key(i)) ?? []), i]);
+  return out;
+};
+
+/**
+ * The delivery schedule in a sentence or two, for the shop:
+ * "Order by midnight and we deliver 2 days later. On Saturday and Sunday, order by 12 noon for same-day delivery."
+ */
+export function scheduleText(days: DayRule[]) {
+  const parts: string[] = [];
+  const ahead = days.filter(d => d.cutoffDaysBefore > 0);
+  for (const [, group] of groupBy(ahead, d => `${d.cutoffDaysBefore}-${d.cutoffHour}`)) {
+    const { cutoffDaysBefore: n, cutoffHour: h } = group[0];
+    const later = n === 1 ? 'the next day' : `${n} days later`;
+    const on = group.length === ahead.length ? '' : ` for ${daysLabel(group.map(d => d.day))}`;
+    parts.push(`Order by ${ruleHour(h)}${on} and we deliver ${later}.`);
+  }
+  for (const [, group] of groupBy(days.filter(d => d.cutoffDaysBefore === 0), d => String(d.cutoffHour))) {
+    parts.push(`On ${daysLabel(group.map(d => d.day))}, order by ${ruleHour(group[0].cutoffHour)} for same-day delivery.`);
+  }
+  return parts.join(' ');
+}
+
+/** Delivery times for the shop: "12pm to 8pm (Saturday and Sunday 4pm to 8pm)". */
+export function windowsText(rules: Pick<DeliveryRules, 'days' | 'deliveryWindow'>) {
+  const usual = midSentence(rules.deliveryWindow);
+  const own = rules.days.filter(d => d.window?.trim() && midSentence(d.window) !== usual);
+  const extra = [...groupBy(own, d => midSentence(d.window ?? ''))].map(([w, g]) => `${daysLabel(g.map(d => d.day))} ${w}`);
+  if (!usual) return extra.join('; ');
+  return extra.length ? `${usual} (${extra.join('; ')})` : usual;
+}
 /** "Saturday 5 December" */
 export const dateLabel = (iso: string) => fmt(new Date(`${iso.slice(0, 10)}T12:00:00Z`), { weekday: 'long', day: 'numeric', month: 'long' });
 /** "Sat 5 Dec" */

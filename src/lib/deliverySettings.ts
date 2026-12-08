@@ -19,7 +19,7 @@ export async function getDeliveryRules(payload: Payload, req?: PayloadRequest): 
   if (!s) return DEFAULT_RULES;
   const days = (s.deliveryDays ?? [])
     .filter(d => d.day !== null && d.day !== undefined)
-    .map(d => ({ day: Number(d.day), cutoffDaysBefore: d.cutoffDaysBefore ?? 2, cutoffHour: Number(d.cutoffHour ?? 20) }));
+    .map(d => ({ day: Number(d.day), cutoffDaysBefore: d.cutoffDaysBefore ?? 2, cutoffHour: Number(d.cutoffHour ?? 20), window: d.window?.trim() ?? '' }));
   return {
     draft: s.draft !== false,
     days: days.length ? days : DEFAULT_RULES.days,
@@ -117,11 +117,11 @@ export async function capacityProblem(payload: Payload, rules: DeliveryRules, de
 }
 
 /** What the shop's pages need about delivery: the open dates with what's left, areas and fees, collection. */
-export type ShopDelivery = Pick<DeliveryRules, 'draft' | 'areas' | 'deliveryWindow' | 'collection'> & { dates: DayAvailability[] };
+export type ShopDelivery = Pick<DeliveryRules, 'draft' | 'days' | 'areas' | 'deliveryWindow' | 'collection'> & { dates: DayAvailability[] };
 
 export async function getShopDelivery(payload: Payload): Promise<ShopDelivery> {
   const rules = await getDeliveryRules(payload);
-  return { draft: rules.draft, areas: rules.areas, deliveryWindow: rules.deliveryWindow, collection: rules.collection, dates: await shopDates(payload, rules) };
+  return { draft: rules.draft, days: rules.days, areas: rules.areas, deliveryWindow: rules.deliveryWindow, collection: rules.collection, dates: await shopDates(payload, rules) };
 }
 
 /** For the shop's pages. */
