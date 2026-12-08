@@ -84,6 +84,12 @@ export const site = () => {
   return 'https://olajesu.com';
 };
 
+/**
+ * Where email pictures load from: always the live site. Mail apps fetch pictures without
+ * signing in, so a preview (behind Vercel's login) or localhost would show a broken image.
+ */
+const IMAGES = 'https://olajesu.com';
+
 /** Small uppercase orange label above a section, as on the site. */
 export const eyebrow = (s: string, color = C.jollof) =>
   `<div style="font-family:${FONT};font-size:11px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:${color};margin:0 0 6px;">${e(s)}</div>`;
@@ -167,7 +173,7 @@ ${strip.sub ? `<div style="font-size:11px;font-weight:700;letter-spacing:0.4px;c
 </td></tr>
 
 <tr><td align="center" style="background:${C.white};padding:12px 16px;border-bottom:1px solid ${C.border};">
-<a href="${site()}"><img src="${site()}/olajesu_logo.png" alt="OlaJesu" height="48" style="display:block;height:48px;border:0;"></a></td></tr>
+<a href="${site()}"><img src="${IMAGES}/olajesu_logo.png" alt="OlaJesu" height="48" style="display:block;height:48px;border:0;"></a></td></tr>
 
 <tr><td align="center" style="background:${C.blush};padding:30px 22px 28px;">
 <span style="display:inline-block;font-family:${FONT};font-size:11px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:${C.jollof};background:${C.white};border:1px solid #E8C3A8;border-radius:999px;padding:6px 12px;">&#9679; ${e(hero.label)}</span>

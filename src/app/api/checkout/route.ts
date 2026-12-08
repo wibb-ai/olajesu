@@ -5,6 +5,7 @@ import type Stripe from 'stripe';
 import { currentCustomer } from '../../../lib/account';
 import { reconcile, type Basket, type Choice } from '../../../lib/basket';
 import { areaFor, dateLabel, deliveryFee, normalisePostcode, openDates } from '../../../lib/delivery';
+import { formatDeliveryAddress, parseAddressLines, parseDeliveryNotes } from '../../../lib/deliveryAddress';
 import { capacityProblem, getDeliveryRules } from '../../../lib/deliverySettings';
 import { getMenu } from '../../../lib/menu';
 import { newAccessToken, newOrderNumber, snapshotBasket } from '../../../lib/orders';
@@ -29,7 +30,16 @@ export async function POST(request: Request) {
   const self = new URL(request.url).origin;
   if (origin && origin !== self) return json({ error: 'Not allowed.' }, 403);
 
-  let body: { basket?: unknown; marketingConsent?: unknown; updateSavedDetails?: unknown; fulfilment?: unknown; deliveryDate?: unknown; postcode?: unknown };
+  let body: {
+    basket?: unknown;
+    marketingConsent?: unknown;
+    updateSavedDetails?: unknown;
+    fulfilment?: unknown;
+    deliveryDate?: unknown;
+    postcode?: unknown;
+    address?: unknown;
+    deliveryNotes?: unknown;
+  };
   try {
     body = await request.json();
   } catch {
@@ -65,6 +75,9 @@ export async function POST(request: Request) {
   const fulfilment = body.fulfilment === 'collection' ? 'collection' : 'delivery';
   let fee = 0;
   let areaName = '';
+  // The delivery address is asked for here, not on Stripe's page, so it can't be mistaken for the
+  // card's billing address. The Customer's name is added from Stripe once they've paid.
+  let deliveryAddress: string | null = null;
   if (fulfilment === 'collection') {
     if (!rules.collection.enabled) return json({ error: 'Collection isn’t available at the moment. Please choose delivery.' }, 400);
   } else {
@@ -72,6 +85,9 @@ export async function POST(request: Request) {
     if (!postcode) return json({ error: 'Enter your full delivery postcode, e.g. M14 5AB.' }, 400);
     const area = areaFor(rules, postcode);
     if (!area) return json({ error: `Sorry, we don’t deliver to ${postcode} yet.${rules.collection.enabled ? ' You can collect from our kitchen instead.' : ''}` }, 400);
+    const lines = parseAddressLines(body.address);
+    if (!lines) return json({ error: 'Enter your delivery address: the first line and the town.' }, 400);
+    deliveryAddress = formatDeliveryAddress(null, lines, postcode);
     fee = deliveryFee(area, snapshot.subtotal);
     areaName = area.name;
   }
@@ -101,7 +117,8 @@ export async function POST(request: Request) {
       marketingConsent: body.marketingConsent === true,
       // Signed in: the Order's email is the Account's (Accounts ticket).
       email: customer?.email ?? null,
-      deliveryNotes: customer?.deliveryNotes ?? null,
+      deliveryAddress,
+      deliveryNotes: fulfilment === 'delivery' ? parseDeliveryNotes(body.deliveryNotes) : null,
       updateSavedDetails: !!customer && body.updateSavedDetails === true,
       accessToken,
     },
@@ -118,18 +135,16 @@ export async function POST(request: Request) {
         ...snapshot.stripeLines,
         ...(fee > 0 ? [{ quantity: 1, price_data: { currency: 'gbp', unit_amount: Math.round(fee * 100), product_data: { name: `Delivery to ${areaName}, ${when}` } } }] : []),
       ],
-      // Collection needs no address; delivery does.
-      ...(fulfilment === 'delivery' ? { shipping_address_collection: { allowed_countries: ['GB' as const] } } : {}),
+      // No address on Stripe's page: the delivery address was given on our checkout. Stripe asks
+      // only for the card (with its billing postcode), the name and the phone number.
       phone_number_collection: { enabled: true },
-      // Signed in: Stripe's page opens with the saved name, phone and address, and the email fixed.
-      ...(stripeCustomer
-        ? { customer: stripeCustomer, customer_update: fulfilment === 'delivery' ? { shipping: 'auto' as const, name: 'auto' as const } : { name: 'auto' as const } }
-        : {}),
+      // Signed in: Stripe's page opens with the saved name and phone, and the email fixed.
+      ...(stripeCustomer ? { customer: stripeCustomer, customer_update: { name: 'auto' as const } } : {}),
       metadata: { orderId: String(order.id), orderNumber: order.number },
       payment_intent_data: { metadata: { orderId: String(order.id), orderNumber: order.number } },
       custom_text: {
         submit: {
-          message: `${fulfilment === 'collection' ? 'Collection' : 'Delivery'} on ${when}. Fresh food: you can cancel for a full refund until the order cut-off, but not after, as cooking has started.`,
+          message: `${fulfilment === 'collection' ? 'Collection' : `Delivery to ${deliveryAddress?.split('\n').join(', ')},`} on ${when}. Fresh food: you can cancel for a full refund until the order cut-off, but not after, as cooking has started.`,
         },
       },
       expires_at: Math.floor(Date.now() / 1000) + 60 * 60,

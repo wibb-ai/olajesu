@@ -173,7 +173,7 @@ export const Orders: CollectionConfig = {
         { name: 'email', type: 'email', index: true, admin: { readOnly: true }, ...contact },
         { name: 'phone', type: 'text', admin: { readOnly: true }, ...contact },
         { name: 'deliveryAddress', type: 'textarea', admin: { readOnly: true }, ...contact },
-        { name: 'deliveryNotes', type: 'textarea', admin: { readOnly: true, description: 'From the Customer’s Account.' }, ...contact },
+        { name: 'deliveryNotes', type: 'textarea', admin: { readOnly: true, description: 'Given by the Customer at checkout.' }, ...contact },
         {
           name: 'marketingConsent',
           type: 'checkbox',

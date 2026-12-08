@@ -101,16 +101,35 @@ export async function currentCustomer(payload?: Payload): Promise<Customer | nul
 }
 
 /** What a client component may know about the signed-in Customer. */
-export type AccountSummary = { firstName: string; email: string; postcode: string } | null;
-export const summary = (c: Customer | null): AccountSummary => (c ? { firstName: (c.name ?? '').split(/\s+/)[0] ?? '', email: c.email, postcode: c.postcode ?? '' } : null);
+export type AccountSummary = {
+  firstName: string;
+  email: string;
+  postcode: string;
+  addressLine1: string;
+  addressLine2: string;
+  city: string;
+  deliveryNotes: string;
+} | null;
+export const summary = (c: Customer | null): AccountSummary =>
+  c
+    ? {
+        firstName: (c.name ?? '').split(/\s+/)[0] ?? '',
+        email: c.email,
+        postcode: c.postcode ?? '',
+        addressLine1: c.addressLine1 ?? '',
+        addressLine2: c.addressLine2 ?? '',
+        city: c.city ?? '',
+        deliveryNotes: c.deliveryNotes ?? '',
+      }
+    : null;
 
 // ---------------------------------------------------------------------------
 // Details
 
-/** Saved details from an Order's Stripe details: name, phone and the UK address lines. */
+/** Saved details from an Order: name, phone, the UK address lines and the delivery notes. */
 export function detailsFromOrder(order: Order): Partial<Customer> {
   const lines = (order.deliveryAddress ?? '').split('\n').map(l => l.trim()).filter(Boolean);
-  // deliveryAddress is "name, line1, [line2], city, [county], postcode" (see formatAddress in orders.ts).
+  // deliveryAddress is "name, line1, [line2], city, postcode", one per line (formatDeliveryAddress).
   const [, line1, ...rest] = lines[0] === order.customerName ? lines : ['', ...lines];
   const postcode = rest.pop() ?? '';
   const city = rest.pop() ?? '';
@@ -121,6 +140,7 @@ export function detailsFromOrder(order: Order): Partial<Customer> {
     addressLine2: rest.join(', ') || undefined,
     city: city || undefined,
     postcode: postcode || undefined,
+    ...(order.deliveryNotes ? { deliveryNotes: order.deliveryNotes } : {}),
   };
 }
 

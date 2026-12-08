@@ -26,6 +26,7 @@ import {
 } from '../../lib/basket';
 import type { AccountSummary } from '../../lib/account';
 import { areaFor, deliveryFee, normalisePostcode, type Fulfilment } from '../../lib/delivery';
+import type { AddressLines } from '../../lib/deliveryAddress';
 import type { ShopDelivery } from '../../lib/deliverySettings';
 
 /*
@@ -92,6 +93,10 @@ function useShopState(menu: Menu, account: AccountSummary, delivery: ShopDeliver
   const [fulfilment, setFulfilment] = useState<Fulfilment>(delivery.areas.length || !delivery.collection.enabled ? 'delivery' : 'collection');
   const [chosenDate, setDeliveryDate] = useState<string | null>(null);
   const [postcode, setPostcode] = useState(account?.postcode ?? '');
+  // The rest of the delivery address, asked for here rather than on Stripe's page; filled in from the Account.
+  const [address, setAddressState] = useState<AddressLines>({ line1: account?.addressLine1 ?? '', line2: account?.addressLine2 ?? '', city: account?.city ?? '' });
+  const setAddress = (field: keyof AddressLines, value: string) => setAddressState(a => ({ ...a, [field]: value }));
+  const [deliveryNotes, setDeliveryNotes] = useState(account?.deliveryNotes ?? '');
 
   // Write the up-to-date basket back once, and tell the Customer what changed.
   useEffect(() => {
@@ -122,6 +127,8 @@ function useShopState(menu: Menu, account: AccountSummary, delivery: ShopDeliver
       ? 'Enter your delivery postcode.'
       : fulfilment === 'delivery' && !area
         ? `Sorry, we don’t deliver to ${validPostcode} yet.${delivery.collection.enabled ? ' You can collect from our kitchen instead.' : ''}`
+        : fulfilment === 'delivery' && (!address.line1.trim() || !address.city.trim())
+          ? 'Enter your delivery address.'
         : soldOutInBasket.length
           ? `${soldOutInBasket.map(id => mealById(menu, id)?.name).join(', ')} ${soldOutInBasket.length === 1 ? 'is' : 'are'} sold out for that day. Remove ${soldOutInBasket.length === 1 ? 'it' : 'them'}, or choose another day.`
           : null;
@@ -226,6 +233,10 @@ function useShopState(menu: Menu, account: AccountSummary, delivery: ShopDeliver
     setDeliveryDate,
     postcode,
     setPostcode,
+    address,
+    setAddress,
+    deliveryNotes,
+    setDeliveryNotes,
     area,
     feePence,
     totalPence: priced.total + feePence,
@@ -247,6 +258,8 @@ function useShopState(menu: Menu, account: AccountSummary, delivery: ShopDeliver
             fulfilment,
             deliveryDate: day?.date ?? null,
             postcode: fulfilment === 'delivery' ? postcode : null,
+            address: fulfilment === 'delivery' ? address : null,
+            deliveryNotes: fulfilment === 'delivery' ? deliveryNotes : null,
           }),
         });
         const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string; changes?: string[]; basket?: Basket };

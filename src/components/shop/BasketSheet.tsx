@@ -4,6 +4,7 @@ import Link from 'next/link';
 
 import { describeChoice, gbp, singlesPrice } from '../../lib/basket';
 import { shortCutoffLabel, shortDateLabel } from '../../lib/delivery';
+import { ADDRESS_LIMITS } from '../../lib/deliveryAddress';
 import { useShop } from './basketStore';
 import { PackSlots } from './parts';
 import { Sheet } from './Sheet';
@@ -176,6 +177,64 @@ export function BasketSheet() {
   );
 }
 
+/**
+ * Where to deliver, once the postcode is one we deliver to. Asked for here, not on Stripe's page,
+ * so it can't be mixed up with the card's billing address.
+ */
+function DeliveryAddress() {
+  const shop = useShop();
+  const { address } = shop;
+  return (
+    <>
+      <label className={s.subtle} htmlFor="basket-line1">
+        Delivery address
+      </label>
+      <input
+        id="basket-line1"
+        className={s.input}
+        autoComplete="address-line1"
+        maxLength={ADDRESS_LIMITS.line1}
+        placeholder="House number and street"
+        value={address.line1}
+        onChange={e => shop.setAddress('line1', e.target.value)}
+      />
+      <input
+        className={s.input}
+        aria-label="Address line 2 (optional)"
+        autoComplete="address-line2"
+        maxLength={ADDRESS_LIMITS.line2}
+        placeholder="Flat, building (optional)"
+        value={address.line2}
+        onChange={e => shop.setAddress('line2', e.target.value)}
+      />
+      <input
+        className={s.input}
+        aria-label="Town or city"
+        autoComplete="address-level2"
+        maxLength={ADDRESS_LIMITS.city}
+        placeholder="Town or city"
+        value={address.city}
+        onChange={e => shop.setAddress('city', e.target.value)}
+      />
+      <label className={s.subtle} htmlFor="basket-notes">
+        Delivery notes (optional)
+      </label>
+      <textarea
+        id="basket-notes"
+        className={s.input}
+        rows={2}
+        maxLength={ADDRESS_LIMITS.deliveryNotes}
+        placeholder="e.g. Ring the top bell, or leave with the neighbour at number 14"
+        value={shop.deliveryNotes}
+        onChange={e => shop.setDeliveryNotes(e.target.value)}
+      />
+      <div className={s.subtle} style={{ fontSize: 12 }}>
+        This is where we bring your Meals. You’ll pay by card on the next page.
+      </div>
+    </>
+  );
+}
+
 /** Delivery or collection, the day, and the postcode that sets the delivery fee. */
 function HowAndWhen() {
   const shop = useShop();
@@ -242,6 +301,7 @@ function HowAndWhen() {
             </div>
           )}
           {area && area.freeOver !== null && shop.feePence > 0 && <div className={s.subtle}>Free delivery from {gbp(Math.round(area.freeOver * 100))}.</div>}
+          {area && <DeliveryAddress />}
         </>
       ) : (
         <div className={s.subtle}>

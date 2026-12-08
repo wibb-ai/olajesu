@@ -133,11 +133,14 @@ export async function markPaidFromSession(payload: Payload, session: Stripe.Chec
     payload.logger.error(`Order ${order.number}: Stripe charged £${paid} but the Order total is £${order.total}`);
   }
 
-  // Delivery: the postcode was checked before payment, but Stripe's page lets the Customer type any
-  // address. One outside every delivery area is flagged for the kitchen rather than refused.
+  // Delivery: the address was given on our checkout and its postcode checked before payment; the
+  // name comes from Stripe. (An Order started before that change has its address on Stripe.)
+  // An address outside every delivery area (say the areas changed meanwhile) is flagged, not refused.
   const collecting = order.fulfilment === 'collection';
-  const address = collecting ? '' : formatAddress(session.collected_information, session.customer_details);
-  const postcode = session.collected_information?.shipping_details?.address?.postal_code ?? '';
+  const name = session.collected_information?.shipping_details?.name ?? session.customer_details?.name ?? order.customerName;
+  const ours = collecting ? null : order.deliveryAddress;
+  const address = collecting ? '' : ours ? [name, ours].filter(Boolean).join('\n') : formatAddress(session.collected_information, session.customer_details);
+  const postcode = ours ? (ours.split('\n').pop() ?? '') : (session.collected_information?.shipping_details?.address?.postal_code ?? '');
   const outside = !collecting && !areaFor(await getDeliveryRules(payload), postcode);
 
   await payload.update({
@@ -149,7 +152,7 @@ export async function markPaidFromSession(payload: Payload, session: Stripe.Chec
       addressCheck: outside ? `${postcode || 'No postcode'} is outside the delivery areas. Call the Customer, or refund.` : null,
       paidAt: new Date().toISOString(),
       email: (session.customer_details?.email ?? order.email ?? '').trim().toLowerCase() || null,
-      customerName: session.collected_information?.shipping_details?.name ?? session.customer_details?.name ?? order.customerName,
+      customerName: name,
       phone: session.customer_details?.phone ?? order.phone,
       deliveryAddress: collecting ? null : address || order.deliveryAddress,
       stripePaymentIntentId: typeof session.payment_intent === 'string' ? session.payment_intent : (session.payment_intent?.id ?? null),
