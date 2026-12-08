@@ -284,8 +284,13 @@ export async function sendStatusEmail(payload: Payload, order: Order, previous: 
   const accepted = order.status === 'accepted' && (previous === 'paid' || previous === 'partly-refunded');
   const out = (order.status === 'out-for-delivery' || order.status === 'ready') && (NOT_YET_OUT as readonly string[]).includes(previous);
   if (!accepted && !out) return false;
+  // The Customer's link token is a hidden field, so an Order saved from the kitchen screens arrives without it.
+  const accessToken =
+    order.accessToken ??
+    (await payload.findByID({ collection: 'orders', id: order.id, depth: 0, showHiddenFields: true, overrideAccess: true, req })).accessToken;
+  const withLinks = { ...order, accessToken };
   const [s, rules] = await Promise.all([settings(payload, req), getDeliveryRules(payload, req)]);
-  const mail = accepted ? acceptedEmail(order) : statusEmail(order, rules);
+  const mail = accepted ? acceptedEmail(withLinks) : statusEmail(withLinks, rules);
   return (await sendEmail({ to: order.email, ...mail, replyTo: kitchenInbox(s), idempotencyKey: `status-${order.id}-${order.status}` })).sent;
 }
 
