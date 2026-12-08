@@ -291,7 +291,7 @@ export default function EnquiryForm() {
                 fontFamily: 'sans-serif', fontSize: '13px', color: clr.muted, lineHeight: 1.7,
               }}>
                 <strong style={{ color: '#1A1A1A' }}>Using Instagram or Facebook?</strong>
-                {' '}If the form does not send, open this page in your phone’s browser (menu → Open in browser), or{' '}
+                {' '}If the form does not send, open this page in your phone’s browser (menu, then Open in browser), or{' '}
                 <a href={waEnquiryLink} target="_blank" rel="noopener noreferrer" style={{ color: clr.green }}>message us on WhatsApp</a>
                 .
               </div>
@@ -367,7 +367,7 @@ export default function EnquiryForm() {
                       opacity: isSubmitting ? 0.6 : 1,
                     }}
                   >
-                    {isSubmitting ? 'Sending...' : 'Submit Quote Request →'}
+                    {isSubmitting ? 'Sending...' : 'Submit Quote Request'}
                   </button>
                 </div>
               </div>

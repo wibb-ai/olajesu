@@ -45,7 +45,7 @@ export default async function Verify({ searchParams }: Props) {
             <p className={s.body}>{row.purpose === 'change-email' ? row.newEmail : row.email}</p>
             <form method="post" action="/api/account/verify" style={{ marginTop: 18 }}>
               <input type="hidden" name="token" value={token} />
-              <button className={s.pillDark}>{BUTTON[row.purpose]} →</button>
+              <button className={s.pillDark}>{BUTTON[row.purpose]}</button>
             </form>
             {row.purpose === 'delete' && <p className={s.subtle} style={{ marginTop: 14 }}>Your past Orders are kept as sales records, as the law requires.</p>}
           </>

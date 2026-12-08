@@ -72,7 +72,7 @@ function Hero() {
         <p className={s.heroText}>Jollof, egusi, efo riro and more, cooked fresh in our Manchester kitchen and delivered chilled to your door. Heat, eat, feel at home.</p>
         <div className={s.heroButtons}>
           <button className={s.pillDark} onClick={() => scrollTo('ways')}>
-            Order meals →
+            Order meals
           </button>
           <Link href="/catering" className={s.pill}>
             Catering for events
@@ -171,7 +171,7 @@ function WaysToOrder() {
                   <li>Sides are added at full price</li>
                 </ul>
                 <button className={isBest ? `${s.pillWhite} ${s.full}` : `${s.pillDark} ${s.full}`} onClick={() => shop.startPack(p.size)}>
-                  Start my {p.size}-Pack →
+                  Start my {p.size}-Pack
                 </button>
               </div>
             );
@@ -371,9 +371,7 @@ function Delivery() {
                 {week.map(w => (
                   <div key={w.order} className={`${s.weekDay} ${w.sameDay ? s.weekSameDay : ''}`}>
                     <span className={s.weekOrder}>{w.order}</span>
-                    <span className={s.weekArrow} aria-hidden>
-                      ↓
-                    </span>
+                    <span className={s.weekArrow} aria-hidden />
                     <span className={s.weekArrives}>{w.sameDay ? 'Same day' : (w.arrives ?? 'n/a')}</span>
                   </div>
                 ))}

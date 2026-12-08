@@ -79,7 +79,7 @@ export default function CateringHero() {
             fontFamily: 'sans-serif', fontSize: '13px', fontWeight: 700,
             letterSpacing: '0.08em', textTransform: 'uppercase', borderRadius: '2px',
           }}>
-            Order Direct <span style={{ fontSize: '16px' }}>→</span>
+            Order Direct
           </a>
           <a href="#menu" style={{
             display: 'inline-flex', alignItems: 'center', gap: '8px',

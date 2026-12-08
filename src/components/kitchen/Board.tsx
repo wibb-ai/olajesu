@@ -203,7 +203,7 @@ function OrderCard({ order, fresh, onMoved }: { order: BoardOrder; fresh: boolea
             else onMoved();
           }}
         >
-          {busy ? 'Moving…' : `${next.label} →`}
+          {busy ? 'Moving…' : next.label}
         </button>
       )}
       {order.step !== 'new' && (
@@ -322,7 +322,7 @@ export function StepButtons({ id, next, back }: { id: number; next: { status: st
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
         {next && (
           <button className={s.pillDark} disabled={busy} onClick={() => go(next.status)}>
-            {busy ? 'Moving…' : `${next.label} →`}
+            {busy ? 'Moving…' : next.label}
           </button>
         )}
         <PrintButton id={id} className={s.pill}>

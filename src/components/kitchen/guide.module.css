@@ -17,11 +17,6 @@
   font-size: 13px;
 }
 
-.arrow {
-  color: var(--muted);
-  font-weight: 800;
-}
-
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));

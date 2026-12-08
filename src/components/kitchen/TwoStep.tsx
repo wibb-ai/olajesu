@@ -84,7 +84,7 @@ function SetUp({ next }: { next: string }) {
           Copy codes
         </button>
         <a className={s.pillDark} href={next} style={{ display: 'flex' }}>
-          I’ve saved them, continue →
+          I’ve saved them, continue
         </a>
       </>
     );

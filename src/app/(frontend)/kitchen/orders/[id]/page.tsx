@@ -42,7 +42,7 @@ export default async function KitchenOrder({ params }: Props) {
     <KitchenChrome role={staff.role} name={staff.name ?? undefined}>
       <p style={{ margin: '0 0 10px' }}>
         <Link href={`/kitchen/orders?date=${o.day}`} className={s.linkBtn}>
-          ← All Orders for {longDay(o.day)}
+          All Orders for {longDay(o.day)}
         </Link>
       </p>
       <div className={s.eyebrow}>Order {o.number}</div>

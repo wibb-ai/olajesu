@@ -106,7 +106,7 @@ export const muted = (html: string) => `<span style="color:${C.muted};font-size:
 /** Green pill button that works in every email app (a table cell, not CSS). */
 export const button = (label: string, href: string) =>
   `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:6px 0 4px;"><tr><td style="background:${C.green};border-radius:999px;">
-<a href="${e(href)}" style="display:inline-block;padding:14px 24px;font-family:${FONT};font-size:13px;font-weight:800;letter-spacing:0.6px;text-transform:uppercase;color:${C.white};text-decoration:none;border-radius:999px;">${e(label)} &rarr;</a></td></tr></table>`;
+<a href="${e(href)}" style="display:inline-block;padding:14px 24px;font-family:${FONT};font-size:13px;font-weight:800;letter-spacing:0.6px;text-transform:uppercase;color:${C.white};text-decoration:none;border-radius:999px;">${e(label)}</a></td></tr></table>`;
 
 /** Rounded white card with an optional eyebrow and heading. */
 export const card = (html: string, opts: { eyebrow?: string; heading?: string; background?: string; border?: boolean } = {}) =>

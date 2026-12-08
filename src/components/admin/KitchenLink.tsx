@@ -20,7 +20,7 @@ export default async function KitchenLink({ payload, user }: { payload: Payload;
           <div style={{ opacity: 0.8, fontSize: 13 }}>Day to day work happens here: Orders, tickets, deliveries, sold out and food safety checks. Made for the iPad and phones.</div>
         </div>
         <a href="/kitchen" style={{ ...pill, background: '#fff', color: '#1B4332' }}>
-          Open the kitchen screens →
+          Open the kitchen screens
         </a>
       </div>
       {master && (
@@ -31,7 +31,7 @@ export default async function KitchenLink({ payload, user }: { payload: Payload;
         </div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <a href="/kitchen/records" style={{ ...pill, background: '#1B4332', color: '#fff' }}>
-            Open the records →
+            Open the records
           </a>
           <a href="/kitchen/team" style={{ ...pill, background: '#fff', color: '#1B4332' }}>
             Kitchen team
@@ -86,7 +86,7 @@ function Checklist({ items, left }: { items: Awaited<ReturnType<typeof launchChe
                         {i.href && (
                           <>
                             {' '}
-                            <Link href={i.href}>Open →</Link>
+                            <Link href={i.href}>Open</Link>
                           </>
                         )}
                       </>

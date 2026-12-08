@@ -28,8 +28,9 @@ export default async function Guide() {
           <div className={g.flow} aria-label="Order steps">
             {STEPS.map((st, i) => (
               <Fragment key={st}>
-                {i > 0 && <span className={g.arrow}>→</span>}
-                <span className={g.step}>{st}</span>
+                <span className={g.step}>
+                  {i + 1}. {st}
+                </span>
               </Fragment>
             ))}
           </div>
