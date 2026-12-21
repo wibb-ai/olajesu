@@ -934,6 +934,62 @@
   cursor: pointer;
 }
 
+.tempStepper {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+.tempBtn {
+  width: 64px;
+  min-height: 64px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--white);
+  font-size: 22px;
+  color: var(--green);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.tempBtn:active {
+  background: var(--card);
+}
+.tempValue {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 110px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--white);
+  font-size: 28px;
+  font-weight: 800;
+}
+.tempInput {
+  width: 3.2em;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: right;
+  color: inherit;
+  outline: none;
+}
+.quickTemp {
+  display: grid;
+  gap: 8px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.quickTempRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: stretch;
+}
+.quickTempRow > label {
+  flex: 1 1 260px;
+}
 .stepBtn:disabled {
   opacity: 0.4;
   cursor: not-allowed;

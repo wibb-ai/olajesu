@@ -15,6 +15,8 @@ import * as migration_20261201_232452_homepage_story_reviews from './20261201_23
 import * as migration_20261203_235342_nutmeg from './20261203_235342_nutmeg';
 import * as migration_20261204_103322_order_steps from './20261204_103322_order_steps';
 import * as migration_20261208_170614_delivery_schedule from './20261208_170614_delivery_schedule';
+import * as migration_20261220_120000_launch_delivery_settings from './20261220_120000_launch_delivery_settings';
+import * as migration_20261221_120000_launch_menu from './20261221_120000_launch_menu';
 
 export const migrations = [
   {
@@ -101,5 +103,15 @@ export const migrations = [
     up: migration_20261208_170614_delivery_schedule.up,
     down: migration_20261208_170614_delivery_schedule.down,
     name: '20261208_170614_delivery_schedule'
+  },
+  {
+    up: migration_20261220_120000_launch_delivery_settings.up,
+    down: migration_20261220_120000_launch_delivery_settings.down,
+    name: '20261220_120000_launch_delivery_settings',
+  },
+  {
+    up: migration_20261221_120000_launch_menu.up,
+    down: migration_20261221_120000_launch_menu.down,
+    name: '20261221_120000_launch_menu',
   },
 ];
