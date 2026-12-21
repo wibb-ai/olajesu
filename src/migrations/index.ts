@@ -17,6 +17,7 @@ import * as migration_20261204_103322_order_steps from './20261204_103322_order_
 import * as migration_20261208_170614_delivery_schedule from './20261208_170614_delivery_schedule';
 import * as migration_20261220_120000_launch_delivery_settings from './20261220_120000_launch_delivery_settings';
 import * as migration_20261221_120000_launch_menu from './20261221_120000_launch_menu';
+import * as migration_20261221_130000_launch_admin_settings from './20261221_130000_launch_admin_settings';
 
 export const migrations = [
   {
@@ -113,5 +114,10 @@ export const migrations = [
     up: migration_20261221_120000_launch_menu.up,
     down: migration_20261221_120000_launch_menu.down,
     name: '20261221_120000_launch_menu',
+  },
+  {
+    up: migration_20261221_130000_launch_admin_settings.up,
+    down: migration_20261221_130000_launch_admin_settings.down,
+    name: '20261221_130000_launch_admin_settings',
   },
 ];
