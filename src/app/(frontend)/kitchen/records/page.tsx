@@ -27,9 +27,12 @@ export default async function Records({ searchParams }: Props) {
   const q = await searchParams;
   const today = londonToday();
   const to = q.to && DAY.test(q.to) && q.to <= today ? q.to : today;
-  let from = q.from && DAY.test(q.from) ? q.from : back(to, 27);
+  // One week by default; Older and Newer step a week at a time. Any range up to a year can be picked for an inspector.
+  let from = q.from && DAY.test(q.from) ? q.from : back(to, 6);
   if (from > to) from = to;
   if (from < back(to, 366)) from = back(to, 366);
+  // The last day of the week after this one; past today, Newer goes back to the latest week.
+  const newer = back(to, -7);
   const [{ rules, days, corrected }, team] = await Promise.all([diary(payload, from, to), teamWithStatus(payload, { activeOnly: true })]);
   const all = days.flatMap(d => d.records);
   const problems = all.filter(r => r.outcome === 'problem').length;
@@ -157,6 +160,17 @@ export default async function Records({ searchParams }: Props) {
           )}
         </section>
       ))}
+
+      <div className={s.noPrint} style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'space-between', margin: '8px 0 0' }}>
+        <Link className={s.smallPill} style={{ fontSize: 12, padding: '12px 16px', textDecoration: 'none' }} href={`/kitchen/records?from=${back(from, 7)}&to=${back(from, 1)}`}>
+          Older: the week before
+        </Link>
+        {to < today && (
+          <Link className={s.smallPillLight} style={{ fontSize: 12, padding: '12px 16px', textDecoration: 'none' }} href={newer <= today ? `/kitchen/records?from=${back(newer, 6)}&to=${newer}` : '/kitchen/records'}>
+            Newer
+          </Link>
+        )}
+      </div>
     </KitchenChrome>
   );
 }
