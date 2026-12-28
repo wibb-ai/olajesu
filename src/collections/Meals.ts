@@ -5,8 +5,8 @@ import { allergenCheckHook, allergenFields, STATUS_FIELD } from '../fields/aller
 import { checkPounds, fillSlug, logMenuChanges, masterOnly, priceField, readMenu, slugify, sortOrderField, validatePounds } from '../fields/menu';
 
 /**
- * A single portioned, freshly cooked ready meal (CONTEXT.md: Meal). One 500 g Portion,
- * at most one Option (a protein choice, each with its own price), plus the Add-ons it offers.
+ * A single portioned, freshly cooked ready meal (CONTEXT.md: Meal). At most
+ * one Option (a protein choice for rice, a container size for soups and stews, each with its own price), plus the Add-ons it offers.
  *
  * Master admin sets names, prices and settings. Kitchen records ingredients, allergens,
  * the Allergen check and availability.
@@ -64,9 +64,9 @@ export const Meals: CollectionConfig = {
             {
               name: 'options',
               type: 'array',
-              label: 'Options (protein choice)',
+              label: 'Options (protein or size)',
               labels: { singular: 'Option', plural: 'Options' },
-              admin: { description: 'Only for Meals with a protein choice, e.g. Jollof Rice. The Customer must pick one.' },
+              admin: { description: 'A protein choice (e.g. Chicken) or a container size (e.g. 500ml), not both. Write sizes as a number and ml. The Customer must pick one.' },
               ...masterOnly,
               fields: [
                 { name: 'name', type: 'text', required: true, admin: { placeholder: 'e.g. Chicken' } },
@@ -90,7 +90,7 @@ export const Meals: CollectionConfig = {
         {
           label: 'Details',
           fields: [
-            { name: 'portionGrams', type: 'number', label: 'Portion (g)', defaultValue: 500, min: 1, ...masterOnly },
+            { name: 'portionGrams', type: 'number', label: 'Portion (g)', defaultValue: 500, min: 1, admin: { description: 'Not shown on Meals sold by size (500ml, 650ml).' }, ...masterOnly },
             {
               name: 'spice',
               type: 'select',

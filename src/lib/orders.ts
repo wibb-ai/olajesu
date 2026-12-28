@@ -5,7 +5,7 @@ import type Stripe from 'stripe';
 import { allergenLabel } from './allergens';
 import { areaFor } from './delivery';
 import { getDeliveryRules } from './deliverySettings';
-import { tally } from './text';
+import { tally, tallyLines } from './text';
 import { addOnById, addOnsPence, describeChoice, mealById, mealPence, packDiscountPence, priceBasket, type Basket, type Choice, type Menu } from './basket';
 
 const pounds = (pence: number) => Math.round(pence) / 100;
@@ -79,7 +79,7 @@ export function snapshotBasket(menu: Menu, basket: Basket) {
   }
 
   const summary = items
-    .map(i => (i.kind === 'single' ? `${i.qty} × ${i.label}` : `${i.label}:\n${tally(i.meals.map(m => (m.addOns ? `${m.name} + ${m.addOns}` : m.name))).replace(/, /g, '\n')}`))
+    .map(i => (i.kind === 'single' ? `${i.qty} × ${i.label}` : `${i.label}:\n${tallyLines(i.meals.map(m => (m.addOns ? `${m.name} + ${m.addOns}` : m.name))).join('\n')}`))
     .join('\n');
 
   return { priced, items, stripeLines, summary, subtotal: pounds(priced.total), savings: pounds(priced.saved) };

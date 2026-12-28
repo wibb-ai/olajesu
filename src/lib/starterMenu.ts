@@ -26,6 +26,12 @@ const ADD_ONS = [
 const SWALLOWS = ['Eba', 'Amala', 'Semo', 'Pounded Yam'];
 const FOR_ALL = ['Plantain', 'Extra protein', 'Puff Puff (6 pieces)'];
 
+/** Container sizes for soups and stews. */
+const SIZE_OPTIONS = [
+  { name: '500ml', price: 10 },
+  { name: '650ml', price: 13.5 },
+];
+
 const PROTEIN_OPTIONS = [
   { name: 'No protein', price: 6 },
   { name: 'Chicken', price: 10 },
@@ -95,12 +101,12 @@ type SeedMeal = {
 const MEALS: SeedMeal[] = [
   { name: 'Jollof Rice', category: 'rice', options: PROTEIN_OPTIONS, spice: 'medium', description: 'Smoky party-style jollof, cooked slowly in a rich tomato and pepper base.' },
   { name: 'Fried Rice', category: 'rice', options: PROTEIN_OPTIONS, spice: 'mild', description: 'Nigerian fried rice with mixed vegetables and a fragrant curry and thyme seasoning.' },
-  { name: 'Egusi Soup', category: 'soups-stews', price: 13, spice: 'medium', description: 'Ground melon seed soup with leafy greens, assorted meat and fish.' },
-  { name: 'Efo Riro', category: 'soups-stews', price: 15, spice: 'medium', description: 'Rich spinach stew in a pepper and palm oil base, with assorted meat and fish.' },
-  { name: 'Okra Stew', category: 'soups-stews', price: 13, spice: 'medium', description: 'Fresh okra cooked in a seasoned stew with assorted meat and fish.' },
-  { name: 'Bitter Leaf Soup', category: 'soups-stews', price: 13, spice: 'medium', description: 'Traditional bitter leaf soup with cocoyam, assorted meat and fish.' },
-  { name: 'Ayamase', category: 'soups-stews', price: 13, spice: 'hot', description: 'Green pepper designer stew with locust beans and assorted meat.' },
-  { name: 'Assorted Meat Stew', category: 'soups-stews', price: 12, spice: 'medium', description: 'Classic Nigerian tomato and pepper stew with assorted meat.' },
+  { name: 'Egusi Soup', category: 'soups-stews', options: SIZE_OPTIONS, spice: 'medium', description: 'Ground melon seed soup with leafy greens, assorted meat and fish.' },
+  { name: 'Efo Riro', category: 'soups-stews', options: SIZE_OPTIONS, spice: 'medium', description: 'Rich spinach stew in a pepper and palm oil base, with assorted meat and fish.' },
+  { name: 'Okra Stew', category: 'soups-stews', options: SIZE_OPTIONS, spice: 'medium', description: 'Fresh okra cooked in a seasoned stew with assorted meat and fish.' },
+  { name: 'Bitter Leaf Soup', category: 'soups-stews', options: SIZE_OPTIONS, spice: 'medium', description: 'Traditional bitter leaf soup with cocoyam, assorted meat and fish.' },
+  { name: 'Ayamase', category: 'soups-stews', options: SIZE_OPTIONS, spice: 'hot', description: 'Green pepper designer stew with locust beans and assorted meat.' },
+  { name: 'Assorted Meat Stew', category: 'soups-stews', options: SIZE_OPTIONS, spice: 'medium', description: 'Classic Nigerian tomato and pepper stew with assorted meat.' },
 ];
 
 const STORAGE = 'Keep refrigerated at 5°C or below. Eat by the use-by date on the label.';

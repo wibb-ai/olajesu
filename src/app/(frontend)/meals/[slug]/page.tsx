@@ -7,7 +7,7 @@ import { AddToBasket } from '../../../../components/shop/AddToBasket';
 import { AllergenInfo, Ingredients, MealTags, PhotoBox } from '../../../../components/shop/parts';
 import { ShopShell } from '../../../../components/shop/ShopShell';
 import s from '../../../../components/shop/shop.module.css';
-import { addOnById, fromPrice, gbp } from '../../../../lib/basket';
+import { addOnById, fromPrice, gbp, hasSizes, portionLabel } from '../../../../lib/basket';
 import { currentCustomer, summary } from '../../../../lib/account';
 import { loadShopDelivery } from '../../../../lib/deliverySettings';
 import { getMenu } from '../../../../lib/menu';
@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!found) return {};
   const { meal } = found;
   const title = `${meal.name}: Nigerian meal prep in Manchester | OlaJesu`;
-  const description = `${meal.description || meal.name} ${meal.portionGrams} g, cooked fresh in Manchester and delivered chilled.`.trim();
+  const description = `${meal.description || meal.name} ${portionLabel(meal)}, cooked fresh in Manchester and delivered chilled.`.trim();
   return { title, description, alternates: { canonical: `/meals/${meal.slug}` }, openGraph: { title, description, url: `/meals/${meal.slug}` }, twitter: { title, description } };
 }
 
@@ -75,7 +75,7 @@ export default async function MealPage({ params }: Props) {
             {meal.description && <p>{meal.description}</p>}
             {meal.options.length > 0 && (
               <p style={{ marginTop: 8 }}>
-                Choose your protein: {meal.options.map(o => `${o.name} ${gbp(o.price)}`).join(', ')}.
+                Choose your {hasSizes(meal) ? 'size' : 'protein'}: {meal.options.map(o => `${o.name} ${gbp(o.price)}`).join(', ')}.
               </p>
             )}
             <div style={{ margin: '18px 0' }}>

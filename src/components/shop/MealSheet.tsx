@@ -2,13 +2,13 @@
 
 import Link from 'next/link';
 
-import { addOnById, gbp } from '../../lib/basket';
+import { addOnById, gbp, hasSizes } from '../../lib/basket';
 import { useShop } from './basketStore';
 import { AllergenInfo, MealTags, PhotoBox } from './parts';
 import { Sheet } from './Sheet';
 import s from './shop.module.css';
 
-/** Opens when a Customer taps a Meal: photo, details, allergens, protein Option, Add-ons, quantity. */
+/** Opens when a Customer taps a Meal: photo, details, allergens, Option (protein or size), Add-ons, quantity. */
 export function MealSheet() {
   const shop = useShop();
   const { sheet, sheetMeal: meal, menu, activePack, activeOffer } = shop;
@@ -28,7 +28,7 @@ export function MealSheet() {
 
       {meal.options.length > 0 && (
         <>
-          <div className={s.label}>Choose protein</div>
+          <div className={s.label}>{hasSizes(meal) ? 'Choose size' : 'Choose protein'}</div>
           <div className={s.chips}>
             {meal.options.map(o => (
               <button key={o.id} className={choice.optionId === o.id ? s.chipOn : s.chip} onClick={() => shop.setChoice({ ...choice, optionId: o.id })} aria-pressed={choice.optionId === o.id}>

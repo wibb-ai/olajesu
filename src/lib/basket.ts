@@ -67,12 +67,18 @@ export const mealById = (menu: Menu, id: number) => menu.meals.find(m => m.id ==
 export const addOnById = (menu: Menu, id: number) => menu.addOns.find(a => a.id === id);
 export const packOffer = (menu: Menu, size: number) => menu.packs.find(p => p.size === size);
 
+/** True when a Meal's Options are container sizes ("500ml", "650ml") rather than proteins. */
+export const hasSizes = (meal: MenuMeal) => meal.options.length > 0 && meal.options.every(o => /^\d+\s*ml$/i.test(o.name));
+
+/** What a Customer gets, for tags and cards: "500ml or 650ml", or "500 g". */
+export const portionLabel = (meal: MenuMeal) => (hasSizes(meal) ? meal.options.map(o => o.name).join(' or ') : `${meal.portionGrams} g`);
+
 /** Lowest price a Meal can be bought for, for "from £6" labels. */
 export const fromPrice = (meal: MenuMeal) => (meal.options.length ? Math.min(...meal.options.map(o => o.price)) : (meal.price ?? 0));
 
 export const defaultChoice = (meal: MenuMeal): Choice => ({
   mealId: meal.id,
-  // Default to the first Option that includes a protein, the most common order.
+  // Default to the first size, or the first Option that includes a protein, the most common order.
   optionId: meal.options.length ? (meal.options.find(o => !/^no\b/i.test(o.name)) ?? meal.options[0]).id : null,
   addOnIds: [],
 });

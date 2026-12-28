@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 
 import { allergenLabel, isLegalAllergen } from '../../lib/allergens';
-import { type BasketPack, type Menu, type MenuMeal, mealById } from '../../lib/basket';
+import { type BasketPack, type Menu, type MenuMeal, mealById, portionLabel } from '../../lib/basket';
 import { shortCutoffLabel, shortDateLabel } from '../../lib/delivery';
 import { useShop } from './basketStore';
 import s from './shop.module.css';
@@ -23,7 +23,7 @@ export function PhotoBox({ meal, height = 120, radius = 12, label = true }: { me
 export function MealTags({ meal }: { meal: MenuMeal }) {
   return (
     <div className={s.tags}>
-      <span className={s.tag}>{meal.portionGrams} g</span>
+      <span className={s.tag}>{portionLabel(meal)}</span>
       {meal.spice && <span className={s.tag}>{SPICE[meal.spice] ?? meal.spice}</span>}
       {meal.halal && <span className={s.tag}>Halal</span>}
       {meal.soldOut && <span className={s.tag}>Sold out</span>}

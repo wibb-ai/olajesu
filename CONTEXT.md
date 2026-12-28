@@ -1,10 +1,10 @@
 # OlaJesu — Domain Glossary
 
 **Meal**
-A single portioned, freshly cooked ready meal from the meal-prep menu, delivered locally (never frozen or shipped by courier). Every Meal comes in one standard **Portion** of 500 g. Can be ordered on its own or as part of a Pack.
+A single portioned, freshly cooked ready meal from the meal-prep menu, delivered locally (never frozen or shipped by courier). Rice comes in one standard **Portion** of 500 g; soups and stews come in two container sizes, 500ml and 650ml. Can be ordered on its own or as part of a Pack.
 
 **Option**
-The protein choice on a Meal that offers one (e.g. Jollof Rice with no protein, chicken, beef or turkey). Each choice carries its own price. A Meal has at most one Option; soups have none.
+The one choice a Customer makes on a Meal: a protein for rice (no protein, chicken, beef or turkey) or a container size for soups and stews (500ml or 650ml). Each choice carries its own price. A Meal never has both a protein choice and a size choice.
 
 **Add-on**
 An extra item added alongside a Meal (e.g. plantain, Moi Moi, extra protein, a swallow such as eba or pounded yam), priced separately and never discounted by a Pack.

@@ -5,7 +5,7 @@ import { kitchenLists, orderCutoff } from './orderEmails';
 import type { OrderItem, OrderMeal } from './orders';
 import { stepLabel, stepOf, type StepKey } from './orderSteps';
 import { canSeeDeliveryDetails, londonToday, type Staff } from './staff';
-import { tally } from './text';
+import { tallyLines } from './text';
 
 /*
  * What the kitchen screens show of an Order, worked out on the server so the address rule is kept
@@ -43,7 +43,7 @@ export type BoardOrder = {
 export function boardOrder(o: Order, staff: Staff, now = new Date()): BoardOrder {
   const items = (o.items ?? []) as OrderItem[];
   const lines = items.map(it =>
-    it.kind === 'single' ? { text: `${it.qty} × ${it.label}` } : { text: `${it.qty}-Pack`, meals: tally(it.meals.map(mealLine)).split(', ') },
+    it.kind === 'single' ? { text: `${it.qty} × ${it.label}` } : { text: `${it.qty}-Pack`, meals: tallyLines(it.meals.map(mealLine)) },
   );
   const seen = new Map<string, BoardMeal>();
   for (const it of items) for (const m of it.meals) seen.set(mealLine(m), { line: mealLine(m), allergens: m.allergens, mayContain: m.mayContain });

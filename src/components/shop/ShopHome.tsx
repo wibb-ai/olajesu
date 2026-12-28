@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 
-import { fromPrice, gbp, type MenuMeal } from '../../lib/basket';
+import { fromPrice, gbp, type MenuMeal, portionLabel } from '../../lib/basket';
 import { arrivals, dateLabel, daysLabel, scheduleText, shortCutoffLabel, windowsText } from '../../lib/delivery';
 import type { Homepage, Review } from '../../lib/legal';
 import { useShop } from './basketStore';
@@ -102,7 +102,7 @@ function Featured() {
           <div>
             <div className={s.featuredName}>{meal.name}</div>
             <div className={s.small}>
-              <Price meal={meal} /> · {meal.portionGrams} g
+              <Price meal={meal} /> · {portionLabel(meal)}
             </div>
           </div>
           {shop.isSoldOut(meal.id) ? (
@@ -167,7 +167,7 @@ function WaysToOrder() {
                 <div className={s.packSave}>Save {p.discountPercent}% on every Meal</div>
                 <ul className={s.packList}>
                   <li>Mix any Meals, repeats welcome</li>
-                  <li>Choose the protein and sides for each</li>
+                  <li>Choose the protein or size, and sides, for each</li>
                   <li>Sides are added at full price</li>
                 </ul>
                 <button className={isBest ? `${s.pillWhite} ${s.full}` : `${s.pillDark} ${s.full}`} onClick={() => shop.startPack(p.size)}>
@@ -267,7 +267,7 @@ function Standard() {
         <h2 className={`${s.h2} ${s.upper}`}>What&apos;s in every pot</h2>
         <div className={s.standardGrid}>
           {[
-            ['500 g', 'A generous portion', 'One proper meal, not a snack box.'],
+            ['2 sizes', 'For soups and stews', 'Choose 500ml or 650ml. Rice comes as a 500 g portion.'],
             ['Fresh', 'Cooked for every delivery', 'Never frozen, never shipped across the country.'],
             ['14', 'Allergens on every label', 'Full ingredients on every Meal page and on the pack.'],
             ['Minutes', 'From fridge to plate', 'Reheat in the microwave until piping hot.'],
