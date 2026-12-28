@@ -6,6 +6,7 @@ import b from '../../../../../components/kitchen/board.module.css';
 import { KitchenChrome } from '../../../../../components/kitchen/KitchenChrome';
 import { RefundForm } from '../../../../../components/kitchen/RefundForm';
 import s from '../../../../../components/shop/shop.module.css';
+import { cutoffLabel } from '../../../../../lib/delivery';
 import { boardOrder } from '../../../../../lib/kitchenBoard';
 import { KITCHEN_STATUSES, nextStep, previousStep, STEPS } from '../../../../../lib/orderSteps';
 import { orderUnits, refundable, refundedUnits } from '../../../../../lib/refunds';
@@ -51,7 +52,7 @@ export default async function KitchenOrder({ params }: Props) {
       </h1>
       <p className={s.subtle} style={{ margin: '0 0 14px' }}>
         {o.collection ? 'Collecting' : 'Delivery'} on {longDay(o.day)} · {o.mealCount} Meal{o.mealCount === 1 ? '' : 's'} · {gbp(o.total)} paid
-        {o.paidAt ? ` ${when(o.paidAt)}` : ''} · cut-off {when(o.cutoff)}
+        {o.paidAt ? ` ${when(o.paidAt)}` : ''} · cut-off {cutoffLabel(o.cutoff)}
         {o.refunded > 0 && ` · ${gbp(o.refunded)} refunded`}
       </p>
 

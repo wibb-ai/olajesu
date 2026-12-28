@@ -11,6 +11,7 @@ import { ShopShell } from '../../../../../components/shop/ShopShell';
 import s from '../../../../../components/shop/shop.module.css';
 import { currentCustomer, summary } from '../../../../../lib/account';
 import { orderCutoff } from '../../../../../lib/orderEmails';
+import { cutoffLabel } from '../../../../../lib/delivery';
 import { loadShopDelivery } from '../../../../../lib/deliverySettings';
 import { getMenu } from '../../../../../lib/menu';
 import { longDate } from '../../../../../lib/orderEmails';
@@ -21,7 +22,6 @@ export const metadata: Metadata = { title: 'Cancel your Order | OlaJesu', robots
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ t?: string }> };
 
 const gbp = (n: number) => `£${n.toFixed(2).replace(/\.00$/, '')}`;
-const when = (d: Date) => d.toLocaleString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit', timeZone: 'Europe/London' });
 
 /** The Customer's own cancel page, from the link in their emails (refunds ticket). */
 export default async function CancelPage({ params, searchParams }: Props) {
@@ -53,7 +53,7 @@ export default async function CancelPage({ params, searchParams }: Props) {
               Cancel your Order <span className={s.accent}>for {longDate(order.deliveryDate)}?</span>
             </h1>
             <p className={s.body}>
-              You’ll get a full refund of <b style={{ color: 'var(--ink)' }}>{gbp(order.total)}</b> to your card. You can cancel until {when(cutoff)}.
+              You’ll get a full refund of <b style={{ color: 'var(--ink)' }}>{gbp(order.total)}</b> to your card. You can cancel until {cutoffLabel(cutoff)}.
             </p>
             <div className={s.panel} style={{ whiteSpace: 'pre-line', fontSize: 15 }}>
               {order.summary}
@@ -66,7 +66,7 @@ export default async function CancelPage({ params, searchParams }: Props) {
               It’s too late <span className={s.accent}>to cancel online.</span>
             </h1>
             <p className={s.body}>
-              The cut-off was {when(cutoff)}, so we’ve started cooking your Order: fresh food isn’t covered by the 14-day right to cancel. If something’s wrong, reply to your confirmation email and we’ll help.
+              The cut-off was {cutoffLabel(cutoff)}, so we’ve started cooking your Order: fresh food isn’t covered by the 14-day right to cancel. If something’s wrong, reply to your confirmation email and we’ll help.
             </p>
           </>
         )}
