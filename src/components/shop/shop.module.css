@@ -588,17 +588,115 @@
 }
 
 .standardRow {
-  display: flex;
-  gap: 14px;
-  padding: 14px 0;
+  padding: 16px 0;
   border-top: 1px solid rgba(255, 255, 255, 0.12);
 }
 
-.standardBig {
-  font-size: 22px;
+.standardTitle {
+  margin: 0 0 4px;
+  font-size: 18px;
   font-weight: 800;
   color: var(--amber);
-  min-width: 72px;
+}
+
+.standardText {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  opacity: 0.8;
+}
+
+/* How it works, first dishes, catering */
+.steps,
+.guide {
+  display: grid;
+  gap: 12px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: flex;
+  gap: 14px;
+  padding: 18px;
+  border-radius: 18px;
+  background: var(--white);
+  border: 1px solid var(--border);
+}
+
+.stepNumber {
+  flex: 0 0 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--green);
+  color: var(--white);
+  font-weight: 800;
+}
+
+.cardTitle {
+  margin: 0 0 4px;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.cardText {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.guideCard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 20px;
+  border: none;
+  border-radius: 18px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.guideLead {
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--jollof);
+}
+
+.guideLink {
+  margin-top: auto;
+  padding-top: 14px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.cateringBanner {
+  display: grid;
+  gap: 18px;
+  justify-items: start;
+  padding: 26px 24px;
+  border-radius: 24px;
+  background: var(--green);
+  color: var(--white);
+}
+
+.cateringText {
+  max-width: 560px;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  opacity: 0.9;
 }
 
 /* Story */
@@ -618,16 +716,6 @@
   padding: 14px;
   font-size: 12px;
   font-weight: 700;
-}
-
-.quote {
-  margin: 14px 0 18px;
-  padding: 4px 0 4px 14px;
-  border-left: 3px solid var(--jollof);
-  font-family: Georgia, serif;
-  font-style: italic;
-  font-size: 19px;
-  color: var(--green);
 }
 
 /* Reviews */
@@ -807,7 +895,7 @@
 }
 
 .basketBarBtn {
-  composes: pillDark;
+  composes: pill pillDark;
   width: 100%;
   max-width: 460px;
   justify-content: space-between;
@@ -1049,7 +1137,7 @@
 }
 
 .smallPill {
-  composes: pillDark;
+  composes: pill pillDark;
   padding: 10px 14px;
   font-size: 11px;
   box-shadow: none;
@@ -1227,6 +1315,15 @@
 }
 
 @media (min-width: 960px) {
+  .steps,
+  .guide {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .cateringBanner {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    padding: 36px 40px;
+  }
   .menuGrid {
     grid-template-columns: repeat(4, 1fr);
   }

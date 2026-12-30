@@ -27,12 +27,15 @@ export function ShopHome({ homepage }: { homepage: Homepage }) {
       <div className={s.container}>
         <Featured />
         <Trust />
+        <HowItWorks />
         <WaysToOrder />
         <MenuSection />
+        <NewToNigerianFood />
         <Standard />
         {homepage.story && <Story story={homepage.story} />}
         {homepage.reviews.length > 0 && <Reviews reviews={homepage.reviews} />}
         <Delivery />
+        <CateringBanner />
       </div>
     </>
   );
@@ -134,6 +137,35 @@ function Trust() {
           <div>{t}</div>
         </div>
       ))}
+    </section>
+  );
+}
+
+function HowItWorks() {
+  const { menu, delivery } = useShop();
+  const saving = Math.max(0, ...menu.packs.map(p => p.discountPercent));
+  const steps = [
+    ['Pick your meals', `Mix soups, stews and rice however you like.${saving ? ` Order a Pack and save up to ${saving}%.` : ''}`],
+    ['We cook', `Everything is made fresh in our Manchester kitchen, then chilled and ${delivery.collection.enabled ? 'delivered or ready to collect' : 'delivered to your door'}.`],
+    ['Heat and eat', 'Keep your meals in the fridge. When you’re hungry, heat until piping hot and tuck in.'],
+  ];
+  return (
+    <section className={s.section}>
+      <div className={`${s.eyebrow} ${s.center}`}>How it works</div>
+      <h2 className={`${s.h2} ${s.center} ${s.upper}`}>From our pots to your plate</h2>
+      <ol className={s.steps}>
+        {steps.map(([title, text], i) => (
+          <li key={title} className={s.step}>
+            <span className={s.stepNumber} aria-hidden>
+              {i + 1}
+            </span>
+            <div>
+              <h3 className={s.cardTitle}>{title}</h3>
+              <p className={s.cardText}>{text}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
     </section>
   );
 }
@@ -257,6 +289,40 @@ function Price({ meal }: { meal: MenuMeal }) {
   );
 }
 
+const FIRST_DISHES = [
+  { name: 'Jollof Rice', lead: 'Start here', text: 'Smoky, tomatoey rice with a gentle kick. The one everybody knows, and a great first plate.' },
+  { name: 'Egusi Soup', lead: 'Try something new', text: 'A rich, savoury soup made with ground melon seeds and leafy greens. Scoop it up with pounded yam.' },
+  { name: 'Ayamase', lead: 'Like it hot?', text: 'A bold green pepper stew with assorted meat and real heat. Lovely with plantain.' },
+];
+
+/** A way in for first-timers. A dish that comes off the menu drops out by itself. */
+function NewToNigerianFood() {
+  const shop = useShop();
+  const dishes = FIRST_DISHES.flatMap(d => {
+    const meal = shop.menu.meals.find(m => m.name === d.name);
+    return meal && !shop.isSoldOut(meal.id) ? [{ ...d, meal }] : [];
+  });
+  if (!dishes.length) return null;
+  return (
+    <section className={s.section}>
+      <div className={s.eyebrow}>New to Nigerian food?</div>
+      <h2 className={s.h2}>
+        Here&apos;s <span className={s.accent}>where to start</span>
+      </h2>
+      <div className={s.guide}>
+        {dishes.map(d => (
+          <button key={d.name} className={s.guideCard} onClick={() => shop.openMeal(d.meal.id)}>
+            <span className={s.guideLead}>{d.lead}</span>
+            <span className={s.cardTitle}>{d.name}</span>
+            <span className={s.cardText}>{d.text}</span>
+            <span className={s.guideLink}>Choose {d.name}</span>
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 function Standard() {
   return (
     <section className={s.section}>
@@ -264,20 +330,17 @@ function Standard() {
         <div className={s.eyebrow} style={{ color: 'var(--amber)' }}>
           The OlaJesu standard
         </div>
-        <h2 className={`${s.h2} ${s.upper}`}>What&apos;s in every pot</h2>
+        <h2 className={`${s.h2} ${s.upper}`}>From our kitchen to yours</h2>
         <div className={s.standardGrid}>
           {[
-            ['2 sizes', 'For soups and stews', 'Choose 500ml or 650ml. Rice comes as a 500 g portion.'],
-            ['Fresh', 'Cooked for every delivery', 'Never frozen, never shipped across the country.'],
-            ['14', 'Allergens on every label', 'Full ingredients on every Meal page and on the pack.'],
-            ['Minutes', 'From fridge to plate', 'Reheat in the microwave until piping hot.'],
-          ].map(([big, title, text]) => (
+            ['Cooked from scratch', 'Peppers blended, stews simmered and seasoning built up slowly.'],
+            ['A size for every appetite', 'Soups and stews come in 500ml, or 650ml when you want a bit more.'],
+            ['Allergens made clear', 'Check the 14 major allergens for every dish before you order.'],
+            ['Dinner in minutes', 'Heat until piping hot, add your swallow or plantain, and tuck in.'],
+          ].map(([title, text]) => (
             <div key={title} className={s.standardRow}>
-              <div className={s.standardBig}>{big}</div>
-              <div>
-                <div style={{ fontSize: 14, fontWeight: 800 }}>{title}</div>
-                <div style={{ fontSize: 13, opacity: 0.7 }}>{text}</div>
-              </div>
+              <h3 className={s.standardTitle}>{title}</h3>
+              <p className={s.standardText}>{text}</p>
             </div>
           ))}
         </div>
@@ -292,13 +355,12 @@ function Story({ story }: { story: string }) {
     <section className={s.section}>
       <div className={s.storyText}>
         <div className={s.eyebrow}>Meet the kitchen</div>
-        <h2 className={`${s.h2} ${s.upper}`}>Why Manchester trusts OlaJesu</h2>
+        <h2 className={`${s.h2} ${s.upper}`}>Food that carries the flavour of home</h2>
         {story.split(/\n\s*\n/).map((p, i) => (
           <p key={i} className={s.body}>
             {p.trim()}
           </p>
         ))}
-        <blockquote className={s.quote}>&ldquo;Food that carries the flavour of home.&rdquo;</blockquote>
         <button className={s.pillDark} onClick={() => scrollTo('ways')}>
           Order now
         </button>
@@ -325,6 +387,25 @@ function Reviews({ reviews }: { reviews: Review[] }) {
             </figcaption>
           </figure>
         ))}
+      </div>
+    </section>
+  );
+}
+
+function CateringBanner() {
+  return (
+    <section className={s.section}>
+      <div className={s.cateringBanner}>
+        <div>
+          <div className={s.eyebrow} style={{ color: 'var(--amber)' }}>
+            Catering
+          </div>
+          <h2 className={s.h2}>Feeding a crowd?</h2>
+          <p className={s.cateringText}>From birthdays to weddings, we bring the jollof, small chops and soups. Tell us about your event and we&apos;ll send you a quote.</p>
+        </div>
+        <Link href="/catering" className={s.pillWhite}>
+          Plan my event
+        </Link>
       </div>
     </section>
   );

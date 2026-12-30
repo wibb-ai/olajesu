@@ -21,6 +21,7 @@ import * as migration_20261221_130000_launch_admin_settings from './20261221_130
 import * as migration_20261221_140000_clear_egusi_may_contain from './20261221_140000_clear_egusi_may_contain';
 import * as migration_20261221_150000_jollof_shelf_life from './20261221_150000_jollof_shelf_life';
 import * as migration_20261228_120000_soup_sizes from './20261228_120000_soup_sizes';
+import * as migration_20261230_120000_homepage_story from './20261230_120000_homepage_story';
 
 export const migrations = [
   {
@@ -137,5 +138,10 @@ export const migrations = [
     up: migration_20261228_120000_soup_sizes.up,
     down: migration_20261228_120000_soup_sizes.down,
     name: '20261228_120000_soup_sizes',
+  },
+  {
+    up: migration_20261230_120000_homepage_story.up,
+    down: migration_20261230_120000_homepage_story.down,
+    name: '20261230_120000_homepage_story',
   },
 ];
