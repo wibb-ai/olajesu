@@ -10,13 +10,16 @@ The one choice a Customer makes on a Meal: a protein for rice (no protein, chick
 An extra item added alongside a Meal (e.g. plantain, Moi Moi, extra protein, a swallow such as eba or pounded yam), priced separately and never discounted by a Pack.
 
 **Batch**
-One cooking run of a Meal. Its cook date sets the use-by date printed on each pack's label. Each Batch has a cooking temperature and a cooling record in the Food safety records.
+One cooking run of a Meal. Its cook date sets the use-by date printed on the Customer slip. Each Batch has a cooking temperature and a cooling record in the Food safety records.
 
 **Pack**
 A fixed-size bundle of Meals (5 or 10) where the Customer chooses each Meal. The chosen Meals' prices are reduced by a percentage set in the Admin Dashboard. Add-ons don't count toward a Pack. Any mix of Meals is allowed, including the same Meal several times, and an Order may hold several Packs alongside single Meals. A Pack can only be bought full; a part-filled one is either filled or turned into single Meals at full price, by the Customer's choice.
 
 **Shelf life**
-How many days a Meal stays safe to eat after cooking. With the Batch's cook date it sets the use-by date on the label.
+How many days a Meal stays safe to eat after cooking. With the Batch's cook date it sets the use-by date on the Customer slip.
+
+**Customer slip**
+The printed sheet that goes in the bag with every Order: each Meal's allergens and use-by date, and how to keep and reheat it. Containers carry no labels. Distinct from the kitchen ticket, which is for the kitchen and is printed when the Order is accepted.
 
 **Allergen check**
 A named person's dated confirmation that a Meal's ingredients and allergens were checked against every packet label. A Meal can't go on sale without one.

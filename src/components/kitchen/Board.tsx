@@ -8,7 +8,7 @@ import type { BoardOrder } from '../../lib/kitchenBoard';
 import { nextStep, STEPS, type StepKey } from '../../lib/orderSteps';
 import s from '../shop/shop.module.css';
 import b from './board.module.css';
-import { openReceipt, PrintButton, receiptUrl, usePrintOnAccept } from './Receipt';
+import { openPrintTab, PrintButton, receiptUrl, usePrintOnAccept } from './Receipt';
 
 const REFRESH_MS = 30_000;
 
@@ -41,16 +41,17 @@ export async function moveOrder(id: number, to: string) {
 }
 
 /**
- * Moves an Order on and, when it's being accepted and this device prints on Accept, prints its
- * ticket. The ticket's tab is opened at the tap itself (browsers block tabs opened later) and
- * pointed at the ticket once the move has worked.
+ * Moves an Order on and, when this device prints by itself, prints the kitchen ticket on Accept
+ * and the Customer slip on Packed. The tab is opened at the tap itself (browsers block tabs opened later) and
+ * pointed at the page once the move has worked.
  */
-async function moveAndPrint(id: number, to: string, printOnAccept: boolean) {
-  const tab = to === 'accepted' && printOnAccept ? openReceipt() : null;
+async function moveAndPrint(id: number, to: string, print: boolean) {
+  const sheet = to === 'accepted' ? 'receipt' : to === 'packed' ? 'slip' : null;
+  const tab = sheet && print ? openPrintTab() : null;
   const err = await moveOrder(id, to);
-  if (tab) {
+  if (tab && sheet) {
     if (err) tab.close();
-    else tab.location.href = receiptUrl(id);
+    else tab.location.href = receiptUrl(id, sheet);
   }
   return err;
 }
@@ -211,6 +212,11 @@ function OrderCard({ order, fresh, onMoved }: { order: BoardOrder; fresh: boolea
           Print ticket
         </PrintButton>
       )}
+      {order.step !== 'new' && order.step !== 'accepted' && (
+        <PrintButton id={order.id} sheet="slip" className={b.print}>
+          Print slip
+        </PrintButton>
+      )}
       </div>
       {error && (
         <div className={s.calloutWarn} role="alert" style={{ marginTop: 8, fontSize: 14 }}>
@@ -243,7 +249,7 @@ export function Board({ orders, newIds }: BoardProps) {
           {sound ? 'Sound on for New Orders' : 'Turn on sound for New Orders'}
         </button>
         <button className={printOnAccept ? s.chipOn : s.chip} onClick={() => setPrintOnAccept(!printOnAccept)} aria-pressed={printOnAccept}>
-          {printOnAccept ? 'Prints a ticket on Accept' : 'Print a ticket on Accept: off'}
+          {printOnAccept ? 'Prints on Accept and Packed' : 'Print on Accept and Packed: off'}
         </button>
         <span className={s.subtle} style={{ fontSize: 13 }}>
           Updates by itself every 30 seconds.
@@ -304,15 +310,15 @@ export function StartCookingAll({ date, accepted }: { date: string; accepted: nu
 }
 
 /** The step buttons on an Order's own page: on to the next step, or back one after a mistake. */
-export function StepButtons({ id, next, back }: { id: number; next: { status: string; label: string } | null; back: { status: string; label: string } | null }) {
+export function StepButtons({ id, next, back, slip }: { id: number; slip: boolean; next: { status: string; label: string } | null; back: { status: string; label: string } | null }) {
   const router = useRouter();
   const [printOnAccept] = usePrintOnAccept();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const go = async (to: string) => {
+  const go = async (to: string, print: boolean) => {
     setBusy(true);
     setError(null);
-    const err = await moveAndPrint(id, to, printOnAccept);
+    const err = await moveAndPrint(id, to, print);
     setBusy(false);
     if (err) setError(err);
     else router.refresh();
@@ -321,15 +327,20 @@ export function StepButtons({ id, next, back }: { id: number; next: { status: st
     <div style={{ margin: '0 0 14px' }}>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
         {next && (
-          <button className={s.pillDark} disabled={busy} onClick={() => go(next.status)}>
+          <button className={s.pillDark} disabled={busy} onClick={() => go(next.status, printOnAccept)}>
             {busy ? 'Moving…' : next.label}
           </button>
         )}
         <PrintButton id={id} className={s.pill}>
           Print ticket
         </PrintButton>
+        {slip && (
+          <PrintButton id={id} sheet="slip" className={s.pill}>
+            Print slip
+          </PrintButton>
+        )}
         {back && (
-          <button className={s.pill} disabled={busy} onClick={() => go(back.status)}>
+          <button className={s.pill} disabled={busy} onClick={() => go(back.status, false)}>
             {back.label}
           </button>
         )}

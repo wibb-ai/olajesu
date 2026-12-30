@@ -106,7 +106,7 @@ This doesn't affect your legal rights.`,
   {
     heading: 'Keeping your food safe',
     body: `- Put your Meals in the fridge (5°C or colder) as soon as they arrive.
-- Eat each Meal by the use-by date on its label.
+- Eat each Meal by the use-by date on the slip in your bag.
 - Reheat until piping hot all the way through, and don't reheat more than once.
 
 We can't be responsible for food that isn't kept and reheated this way.`,
@@ -220,7 +220,7 @@ export const DEFAULT_HELP: Faq[] = [
   {
     question: 'How do I store and reheat my Meals?',
     answer: `- Put them in the fridge as soon as they arrive.
-- Eat each one by the use-by date on its label.
+- Eat each one by the use-by date on the slip in your bag.
 - Reheat until piping hot all the way through: in the microwave, stir halfway; on the hob, heat gently with a splash of water.
 - Don't reheat a Meal more than once.`,
   },

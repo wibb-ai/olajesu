@@ -109,7 +109,7 @@ const MEALS: SeedMeal[] = [
   { name: 'Assorted Meat Stew', category: 'soups-stews', options: SIZE_OPTIONS, spice: 'medium', description: 'Classic Nigerian tomato and pepper stew with assorted meat.' },
 ];
 
-const STORAGE = 'Keep refrigerated at 5°C or below. Eat by the use-by date on the label.';
+const STORAGE = 'Keep refrigerated at 5°C or below. Eat by the use-by date on the slip in your bag.';
 const REHEATING = 'Remove the lid and microwave until piping hot all the way through, stirring halfway. Do not reheat more than once.';
 
 export type StarterMenuResult = { added: string[]; filled: string[]; kept: string[] };

@@ -11,7 +11,7 @@ import r from './receipt.module.css';
  * built-in printer of an Android handheld.
  */
 
-// Settings remembered on this device: the roll width, and whether Accept prints a ticket.
+// Settings remembered on this device: the roll width, and whether Accept and Packed print.
 const listeners = new Set<() => void>();
 const read = (key: string, fallback: string) => {
   try {
@@ -41,29 +41,27 @@ export function usePrintOnAccept() {
   return [on, (next: boolean) => write('kitchen-print-on-accept', next ? 'on' : 'off')] as const;
 }
 
-export const receiptUrl = (id: number, print = true) => `/kitchen/orders/${id}/receipt${print ? '?print=1' : ''}`;
+/** The kitchen ticket ("receipt"), or the Customer slip that goes in the bag. */
+export type Sheet = 'receipt' | 'slip';
+export const receiptUrl = (id: number, sheet: Sheet = 'receipt') => `/kitchen/orders/${id}/${sheet}?print=1`;
 
 /**
- * Opens the ticket in a new tab and prints it. Call straight from a tap: browsers only allow a
- * new tab from a tap. Returns the tab, so a caller that waits for something first can point it
- * at the ticket afterwards (or close it if that failed).
+ * Opens an empty tab for a ticket or slip. Call straight from a tap: browsers only allow a new
+ * tab from a tap. The caller points it at the page afterwards (or closes it if something failed).
  */
-export function openReceipt(id?: number) {
-  const w = window.open(id ? receiptUrl(id) : 'about:blank', '_blank');
-  return w;
-}
+export const openPrintTab = () => window.open('about:blank', '_blank');
 
-/** A plain link to the ticket in a new tab: links aren't caught by pop-up blockers. */
-export function PrintButton({ id, className, children = 'Print' }: { id: number; className?: string; children?: ReactNode }) {
+/** A plain link to the ticket or slip in a new tab: links aren't caught by pop-up blockers. */
+export function PrintButton({ id, sheet, className, children = 'Print' }: { id: number; sheet?: Sheet; className?: string; children?: ReactNode }) {
   return (
-    <a href={receiptUrl(id)} target="_blank" rel="noopener" className={className} style={{ textDecoration: 'none' }}>
+    <a href={receiptUrl(id, sheet)} target="_blank" rel="noopener" className={className} style={{ textDecoration: 'none' }}>
       {children}
     </a>
   );
 }
 
 /** The ticket page's controls (not printed), and printing straight away when opened to print. */
-export function ReceiptFrame({ back, autoPrint, children }: { back: string; autoPrint: boolean; children: ReactNode }) {
+export function ReceiptFrame({ back, autoPrint, warning, children }: { back: string; autoPrint: boolean; warning?: string; children: ReactNode }) {
   const [width, setWidth] = usePaperWidth();
   useEffect(() => {
     if (!autoPrint) return;
@@ -88,6 +86,11 @@ export function ReceiptFrame({ back, autoPrint, children }: { back: string; auto
           Back to the Order
         </Link>
       </div>
+      {warning && (
+        <div className={r.warning} role="alert">
+          {warning}
+        </div>
+      )}
       <div className={`${r.ticket} ${width === '58' ? r.w58 : r.w80}`}>{children}</div>
     </div>
   );

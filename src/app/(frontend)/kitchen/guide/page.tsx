@@ -46,7 +46,9 @@ export default async function Guide() {
             <ul>
               <li>Keep the board open on the iPad. It updates by itself and chimes for a New Order once sound is turned on.</li>
               <li><b>Accept every New Order as soon as you see it.</b> A red card means its cut-off has passed and nobody has accepted it.</li>
-              <li>Accepting prints the Order’s ticket. Put the ticket in the bag with the Order.</li>
+              <li>Accepting prints the Order’s ticket. Keep it with the Order while you cook and pack.</li>
+              <li><b>Tapping Packed prints the customer slip. Put it in every bag:</b> it has the allergens and use-by dates.</li>
+              <li>A blank use-by date means no batch was recorded. Write the date in by hand before the bag goes out.</li>
               <li><b>What to cook</b> adds up every Accepted and Cooking Order. <b>Start cooking all</b> moves every Accepted Order to Cooking.</li>
               <li>Pick another day from the dates at the top. New Orders for other days show in an orange box.</li>
             </ul>
@@ -85,7 +87,7 @@ export default async function Guide() {
             <h2>Checks: food safety</h2>
             <ul>
               <li>Do everything under <b>Due today</b>: opening and closing checks, fridge temperatures and cleaning.</li>
-              <li>Cooking a batch: probe the centre, at least 75°C, and record it under <b>Batches</b>. Record it again when it goes in the fridge.</li>
+              <li>Cooking a batch: probe the centre, at least 75°C, and record it under <b>Batches</b>. This sets the use-by date on the customer slip. Record it again when it goes in the fridge.</li>
               <li>A reading that’s too warm or too cold asks what you did about it. Write what you actually did.</li>
               <li>Made a mistake? Use <b>Correct</b>. Records can’t be changed or deleted.</li>
             </ul>
@@ -95,7 +97,7 @@ export default async function Guide() {
             <h2>Allergens</h2>
             <ul>
               <li>Every Order card, Order page and ticket lists the allergens for each Meal, as they were when it was sold.</li>
-              <li>Pack and label each Meal exactly as ordered. Never swap a Meal or an Add-on.</li>
+              <li>Pack each Meal exactly as ordered. Never swap a Meal or an Add-on.</li>
               <li>A customer asks about allergens? Never guess. Check the ticket, or ask the Master admin.</li>
             </ul>
           </section>

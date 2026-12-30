@@ -115,13 +115,13 @@ export function confirmationEmail(order: Order, s: Settings, d: DeliveryText = N
           : '',
       darkPanel('What happens next', 'From our kitchen to your fridge', [
         [short(shortCutoffLabel(cutoff)), 'Change of plan?', `Cancel for a full refund until ${e(cutoffLabel(cutoff))}. <a href="${e(cancelLink(order))}" style="color:${C.amber};">Cancel my Order</a>`],
-        [short(weekday(order.deliveryDate)), collect ? 'Collect it chilled' : 'Delivered chilled', 'Pop your Meals straight in the fridge and eat them by the use-by date on the label.'],
-        ['Minutes', 'Heat, eat, feel at home', 'Reheat until piping hot all the way through. Instructions are on every label.'],
+        [short(weekday(order.deliveryDate)), collect ? 'Collect it chilled' : 'Delivered chilled', 'Pop your Meals straight in the fridge and eat them by the use-by date on the slip in your bag.'],
+        ['Minutes', 'Heat, eat, feel at home', 'Reheat until piping hot all the way through. Instructions are on the slip in your bag.'],
       ]),
       card(
         meals
           .map(m => para(`<b>${e(mealLine(m))}</b><br><span style="color:${C.muted};font-size:14px;">${e(allergenText(m))}</span>`, { margin: '0 0 12px' }))
-          .join('') + para(muted('Full ingredients, with allergens in bold, are on each Meal’s page and on every label.'), { margin: '0 0 12px' }),
+          .join('') + para(muted('Full ingredients, with allergens in bold, are on each Meal’s page.'), { margin: '0 0 12px' }),
         { eyebrow: 'Allergens', heading: "What's in your Meals" },
       ),
       card(
@@ -151,7 +151,7 @@ export function confirmationEmail(order: Order, s: Settings, d: DeliveryText = N
         : '',
     '\nALLERGENS',
     ...meals.map(m => `- ${mealLine(m)}: ${allergenText(m)}`),
-    'Full ingredients are on each Meal’s page and on every label.',
+    'Full ingredients are on each Meal’s page.',
     '\nCANCELLING AND PROBLEMS',
     cancelNotice(order),
     `Cancel my Order: ${cancelLink(order)}`,
@@ -263,13 +263,13 @@ export function statusEmail(order: Order, d: DeliveryText = NO_DELIVERY_TEXT) {
     },
     sections: darkPanel(out ? 'When it arrives' : 'When you get home', 'Keep it fresh', [
       ['Fridge', 'Straight in the fridge', 'Your Meals are chilled, so pop them in the fridge as soon as you can.'],
-      ['Use-by', 'Check the label', 'Eat each Meal by the use-by date printed on its label.'],
+      ['Use-by', 'Check the slip in your bag', 'It lists the allergens and use-by date for each Meal.'],
       ['Minutes', 'Heat, eat, feel at home', 'Reheat until piping hot all the way through.'],
     ]),
     footer: businessFooter(),
   });
   const text = out
-    ? `Good news${name ? `, ${name}` : ''}. Your Meals are on their way.\nOrder ${order.number}\n\nWe're out delivering your Order today. Please keep your phone close.\nWhen it arrives, pop your Meals straight in the fridge and eat them by the use-by date on the label.\n\n${businessFooterText()}`
+    ? `Good news${name ? `, ${name}` : ''}. Your Meals are on their way.\nOrder ${order.number}\n\nWe're out delivering your Order today. Please keep your phone close.\nWhen it arrives, pop your Meals straight in the fridge and eat them by the use-by date on the slip in your bag.\n\n${businessFooterText()}`
     : `Good news${name ? `, ${name}` : ''}. Your Meals are ready.\nOrder ${order.number}\n\nCollect from ${collectAt(d)}${d.collection.times ? `, ${d.collection.times}` : ''}. Please bring your Order number.\n\n${businessFooterText()}`;
   return { subject: out ? `Your Meals are on their way (${order.number})` : `Your Meals are ready to collect (${order.number})`, html, text };
 }

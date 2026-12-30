@@ -67,7 +67,7 @@ export default async function KitchenOrder({ params }: Props) {
             ))}
           </div>
           {o.step === 'new' && o.cutoffPassed && <div className={b.late}>Not accepted yet, and the cut-off has passed. Accept it now, or reject it.</div>}
-          <StepButtons id={o.id} next={nextStep(order.status, fulfilment)} back={previousStep(order.status, fulfilment)} />
+          <StepButtons id={o.id} slip={o.step !== 'new' && o.step !== 'accepted'} next={nextStep(order.status, fulfilment)} back={previousStep(order.status, fulfilment)} />
           {o.step === 'accepted' || o.step === 'new' ? null : (
             <p className={s.subtle} style={{ margin: '-6px 0 14px', fontSize: 13 }}>
               Tapped by mistake? Use “Back to…” to undo one step. Redoing a step the same day doesn’t email the Customer again.

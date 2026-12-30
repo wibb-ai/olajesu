@@ -22,6 +22,7 @@ import * as migration_20261221_140000_clear_egusi_may_contain from './20261221_1
 import * as migration_20261221_150000_jollof_shelf_life from './20261221_150000_jollof_shelf_life';
 import * as migration_20261228_120000_soup_sizes from './20261228_120000_soup_sizes';
 import * as migration_20261230_120000_homepage_story from './20261230_120000_homepage_story';
+import * as migration_20261230_130000_slip_wording from './20261230_130000_slip_wording';
 
 export const migrations = [
   {
@@ -143,5 +144,10 @@ export const migrations = [
     up: migration_20261230_120000_homepage_story.up,
     down: migration_20261230_120000_homepage_story.down,
     name: '20261230_120000_homepage_story',
+  },
+  {
+    up: migration_20261230_130000_slip_wording.up,
+    down: migration_20261230_130000_slip_wording.down,
+    name: '20261230_130000_slip_wording',
   },
 ];
