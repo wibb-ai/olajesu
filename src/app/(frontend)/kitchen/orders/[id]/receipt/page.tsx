@@ -32,6 +32,7 @@ export default async function Receipt({ params, searchParams }: Props) {
         <div className={r.big}>{o.collection ? 'COLLECTION' : 'DELIVERY'}</div>
         <div>{day(o.day)}</div>
       </div>
+      {o.hotTime && <div className={r.box}>HOT: {o.hotTime}</div>}
       {cancelled && <div className={r.box}>CANCELLED: DO NOT MAKE</div>}
       <hr className={r.rule} />
       <div className={r.big}>{o.name}</div>

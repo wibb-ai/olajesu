@@ -8,6 +8,7 @@ import { AccountView, SignIn, type AccountOrder } from '../../../components/shop
 import { ShopShell } from '../../../components/shop/ShopShell';
 import s from '../../../components/shop/shop.module.css';
 import { currentCustomer, ordersFor, summary } from '../../../lib/account';
+import { hotLabel } from '../../../lib/delivery';
 import { loadShopDelivery } from '../../../lib/deliverySettings';
 import { getMenu } from '../../../lib/menu';
 import { longDate } from '../../../lib/orderEmails';
@@ -65,7 +66,7 @@ export default async function AccountPage({ searchParams }: Props) {
     id: o.id,
     number: o.number,
     placed: new Date(o.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Europe/London' }),
-    delivery: longDate(o.deliveryDate),
+    delivery: typeof o.hotHour === 'number' ? `${longDate(o.deliveryDate)}, ${hotLabel(o.hotHour)}` : longDate(o.deliveryDate),
     total: o.total,
     status: STATUS[o.status] ?? o.status,
     summary: o.summary ?? '',

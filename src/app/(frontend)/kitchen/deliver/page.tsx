@@ -1,6 +1,9 @@
 import { DeliveryButtons } from '../../../../components/kitchen/KitchenActions';
 import { DayPicker, KitchenChrome } from '../../../../components/kitchen/KitchenChrome';
+import b from '../../../../components/kitchen/board.module.css';
 import s from '../../../../components/shop/shop.module.css';
+import { hourLabelFor } from '../../../../lib/delivery';
+import { byHotHour } from '../../../../lib/kitchenBoard';
 import { canSeeDeliveryDetails, londonToday } from '../../../../lib/staff';
 import { longDay, pickDay, requireStaff } from '../shared';
 
@@ -21,7 +24,8 @@ export default async function Deliver({ searchParams }: Props) {
   const allowed = canSeeDeliveryDetails(staff, date);
   const deliveries = orders.filter(o => o.fulfilment !== 'collection');
   const collections = orders.filter(o => o.fulfilment === 'collection');
-  const sorted = [...deliveries].sort((a, b) => postcode(a.deliveryAddress ?? '').localeCompare(postcode(b.deliveryAddress ?? ''), 'en', { numeric: true }));
+  const hot = deliveries.filter(o => typeof o.hotHour === 'number').length;
+  const sorted = [...deliveries].sort((x, y) => byHotHour(x, y) || postcode(x.deliveryAddress ?? '').localeCompare(postcode(y.deliveryAddress ?? ''), 'en', { numeric: true }));
   const done = orders.filter(o => o.status === 'delivered').length;
   const notPacked = orders.filter(o => !['packed', 'ready', 'out-for-delivery', 'delivered'].includes(o.status)).length;
 
@@ -33,7 +37,7 @@ export default async function Deliver({ searchParams }: Props) {
         {done} of {orders.length} <span className={s.accent}>done.</span>
       </h1>
       <p className={s.subtle} style={{ margin: '0 0 14px' }}>
-        {longDay(date)} · {deliveries.length} to deliver, sorted by postcode{collections.length ? ` · ${collections.length} to collect` : ''}
+        {longDay(date)} · {deliveries.length} to deliver, {hot ? `${hot} hot: those first, by time, then ` : 'sorted '}by postcode{collections.length ? ` · ${collections.length} to collect` : ''}
         {notPacked ? ` · ${notPacked} not packed yet (Orders board)` : ''}
       </p>
       {!orders.length && <div className={s.empty}>No deliveries or collections today.</div>}
@@ -44,6 +48,7 @@ export default async function Deliver({ searchParams }: Props) {
               <div style={{ fontSize: 18, fontWeight: 800 }}>{o.customerName || 'Customer'}</div>
               <div className={s.subtle}>{o.number}</div>
             </div>
+            {typeof o.hotHour === 'number' && <div className={b.hot} style={{ margin: '8px 0 0' }}>HOT, {hourLabelFor(o.hotHour)}</div>}
             <div style={{ whiteSpace: 'pre-line', margin: '8px 0', fontSize: 16, lineHeight: 1.5 }}>{o.deliveryAddress || 'No address'}</div>
             {o.addressCheck && <div className={s.calloutWarn} style={{ margin: '0 0 10px' }}>Check: {o.addressCheck}</div>}
             {o.deliveryNotes && <div className={s.calloutWarn} style={{ margin: '0 0 10px' }}>Note: {o.deliveryNotes}</div>}

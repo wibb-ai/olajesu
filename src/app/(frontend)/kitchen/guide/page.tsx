@@ -49,6 +49,7 @@ export default async function Guide() {
               <li>Accepting prints the Order’s ticket. Keep it with the Order while you cook and pack.</li>
               <li><b>Tapping Packed prints the customer slip. Put it in every bag:</b> it has the allergens and use-by dates.</li>
               <li>A blank use-by date means no batch was recorded. Write the date in by hand before the bag goes out.</li>
+              <li><b>A HOT label</b> means the whole Order goes out in the hour shown. Only the Meals marked “delivered hot” are hot.</li>
               <li><b>What to cook</b> adds up every Accepted and Cooking Order. <b>Start cooking all</b> moves every Accepted Order to Cooking.</li>
               <li>Pick another day from the dates at the top. New Orders for other days show in an orange box.</li>
             </ul>
@@ -69,6 +70,7 @@ export default async function Guide() {
             <ul>
               <li>On the delivery day, Deliver lists each Order by postcode, with a map link and a call button.</li>
               <li>Tap <b>Out for delivery</b> when it leaves, then <b>Delivered</b>. For collections: <b>Ready to collect</b>, then <b>Collected</b>.</li>
+              <li><b>Hot Orders come first,</b> with the hour the customer chose. Carry hot and chilled food in separate bags.</li>
               <li>An Order has to be Packed before it can go out.</li>
               <li>Addresses and phone numbers only show on the delivery day. Keep them to yourself.</li>
             </ul>
@@ -88,6 +90,7 @@ export default async function Guide() {
             <ul>
               <li>Do everything under <b>Due today</b>: opening and closing checks, fridge temperatures and cleaning.</li>
               <li>Cooking a batch: probe the centre, at least 75°C, and record it under <b>Batches</b>. This sets the use-by date on the customer slip. Record it again when it goes in the fridge.</li>
+              <li>Hot deliveries: probe the food as it leaves and at the last drop. It must be at least 63°C.</li>
               <li>A reading that’s too warm or too cold asks what you did about it. Write what you actually did.</li>
               <li>Made a mistake? Use <b>Correct</b>. Records can’t be changed or deleted.</li>
             </ul>
@@ -98,7 +101,7 @@ export default async function Guide() {
             <ul>
               <li>Every Order card, Order page and ticket lists the allergens for each Meal, as they were when it was sold.</li>
               <li>Pack each Meal exactly as ordered. Never swap a Meal or an Add-on.</li>
-              <li>A customer asks about allergens? Never guess. Check the ticket, or ask the Master admin.</li>
+              <li>A customer asks about allergens? Never guess. Ask them to scan the QR code on the printed allergen table: it opens the full table on their phone. If they still have a question, ask the Master admin.</li>
             </ul>
           </section>
         </div>

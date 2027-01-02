@@ -5,6 +5,8 @@ import type { OrderItem } from './orders';
 import { KITCHEN_STATUSES } from './orderSteps';
 import { DEFAULT_RULES, openDates, type DeliveryRules, type OpenDate } from './delivery';
 
+const hour = (v: string | null | undefined) => (v ? Number(v) : null);
+
 const words = (s: string | null | undefined) =>
   (s ?? '')
     .toUpperCase()
@@ -19,7 +21,7 @@ export async function getDeliveryRules(payload: Payload, req?: PayloadRequest): 
   if (!s) return DEFAULT_RULES;
   const days = (s.deliveryDays ?? [])
     .filter(d => d.day !== null && d.day !== undefined)
-    .map(d => ({ day: Number(d.day), cutoffDaysBefore: d.cutoffDaysBefore ?? 2, cutoffHour: Number(d.cutoffHour ?? 20), window: d.window?.trim() ?? '' }));
+    .map(d => ({ day: Number(d.day), cutoffDaysBefore: d.cutoffDaysBefore ?? 2, cutoffHour: Number(d.cutoffHour ?? 20), window: d.window?.trim() ?? '', hotFrom: hour(d.hotFrom), hotTo: hour(d.hotTo) }));
   return {
     draft: s.draft !== false,
     days: days.length ? days : DEFAULT_RULES.days,
@@ -29,6 +31,7 @@ export async function getDeliveryRules(payload: Payload, req?: PayloadRequest): 
     deliveryWindow: s.deliveryWindow ?? '',
     failedDelivery: s.failedDelivery ?? '',
     collection: { enabled: !!s.collection?.enabled, address: s.collection?.address ?? '', times: s.collection?.times ?? '' },
+    hot: { enabled: !!s.hot?.enabled, from: hour(s.hot?.from) ?? DEFAULT_RULES.hot.from, to: hour(s.hot?.to) ?? DEFAULT_RULES.hot.to },
   };
 }
 
@@ -117,11 +120,11 @@ export async function capacityProblem(payload: Payload, rules: DeliveryRules, de
 }
 
 /** What the shop's pages need about delivery: the open dates with what's left, areas and fees, collection. */
-export type ShopDelivery = Pick<DeliveryRules, 'draft' | 'days' | 'areas' | 'deliveryWindow' | 'collection'> & { dates: DayAvailability[] };
+export type ShopDelivery = Pick<DeliveryRules, 'draft' | 'days' | 'areas' | 'deliveryWindow' | 'collection' | 'hot'> & { dates: DayAvailability[] };
 
 export async function getShopDelivery(payload: Payload): Promise<ShopDelivery> {
   const rules = await getDeliveryRules(payload);
-  return { draft: rules.draft, days: rules.days, areas: rules.areas, deliveryWindow: rules.deliveryWindow, collection: rules.collection, dates: await shopDates(payload, rules) };
+  return { draft: rules.draft, days: rules.days, areas: rules.areas, deliveryWindow: rules.deliveryWindow, collection: rules.collection, hot: rules.hot, dates: await shopDates(payload, rules) };
 }
 
 /** For the shop's pages. */

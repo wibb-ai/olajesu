@@ -8,7 +8,7 @@ import { getPayload } from 'payload';
 import { DocShell, LegalText } from '../../../components/shop/LegalText';
 import s from '../../../components/shop/shop.module.css';
 import { businessConfig, whatsappLink } from '../../../config/businessConfig';
-import { cutoffLabel, dateLabel, scheduleText } from '../../../lib/delivery';
+import { cutoffLabel, dateLabel, hotHoursText, scheduleText } from '../../../lib/delivery';
 import { getDeliveryRules, shopDates } from '../../../lib/deliverySettings';
 import { getSitePages } from '../../../lib/legalServer';
 import { shopEnabled } from '../../../lib/shop';
@@ -47,6 +47,7 @@ export default async function HelpPage() {
         <h2 className={s.panelTitle}>Delivery days and Cut-offs</h2>
         {rules.draft && <p className={s.note}>Delivery days, areas and fees may still change before launch.</p>}
         <p>{scheduleText(rules.days)}</p>
+        {rules.hot.enabled && rules.areas.length > 0 && <p>Hot delivery: choose an hour from {hotHoursText(rules)}. Same order times as chilled Meals.</p>}
         {dates.length ? (
           <ul>
             {dates.map(d => (

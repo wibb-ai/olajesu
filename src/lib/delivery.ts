@@ -9,9 +9,12 @@
 
 /**
  * A delivery day and its Cut-off. `cutoffDaysBefore` 0 is same-day delivery; `cutoffHour` 24 is
- * midnight at the end of that day. `window` is that day's delivery times, if not the usual ones.
+ * midnight at the end of that day. `window` is that day's delivery times, and `hotFrom` and
+ * `hotTo` its Hot delivery hours, if not the usual ones.
  */
-export type DayRule = { day: number; cutoffDaysBefore: number; cutoffHour: number; window?: string };
+export type DayRule = { day: number; cutoffDaysBefore: number; cutoffHour: number; window?: string; hotFrom?: number | null; hotTo?: number | null };
+/** Hot delivery (CONTEXT.md): the Customer chooses an hour between `from` and `to` (24-hour clock). */
+export type HotRule = { enabled: boolean; from: number; to: number };
 export type Area = { name: string; fee: number; freeOver: number | null; postcodes: string[] };
 export type DeliveryRules = {
   draft: boolean;
@@ -22,6 +25,7 @@ export type DeliveryRules = {
   deliveryWindow: string;
   failedDelivery: string;
   collection: { enabled: boolean; address: string; times: string };
+  hot: HotRule;
 };
 export type Fulfilment = 'delivery' | 'collection';
 
@@ -36,6 +40,7 @@ export const DEFAULT_RULES: DeliveryRules = {
   deliveryWindow: '',
   failedDelivery: '',
   collection: { enabled: false, address: '', times: '' },
+  hot: { enabled: false, from: 12, to: 21 },
 };
 
 const WEEKDAY = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -70,7 +75,7 @@ export function londonTime(year: number, month: number, day: number, hour: numbe
   return new Date(guess.getTime() - (shown - guess.getTime()));
 }
 
-const ruleFor = (rules: DeliveryRules, iso: string) => rules.days.find(r => r.day === weekdayOf(iso));
+const ruleFor = (rules: Pick<DeliveryRules, 'days'>, iso: string) => rules.days.find(r => r.day === weekdayOf(iso));
 
 /**
  * The Cut-off for a delivery date: after it, cooking has started, so it can't be ordered for or
@@ -89,11 +94,38 @@ const midSentence = (s: string) => s.trim().replace(/^(Between|From)\b/, w => w.
 
 /** The delivery times for a date: its own day's, else the usual ones. */
 export function windowFor(rules: Pick<DeliveryRules, 'days' | 'deliveryWindow'>, deliveryDate: string) {
-  return midSentence(ruleFor(rules as DeliveryRules, deliveryDate)?.window || rules.deliveryWindow || '');
+  return midSentence(ruleFor(rules, deliveryDate)?.window || rules.deliveryWindow || '');
 }
 
 /** A delivery date still open for Orders, with its Cut-off. */
-export type OpenDate = { date: string; cutoff: string; window: string };
+export type OpenDate = { date: string; cutoff: string; window: string; hotHours: number[] };
+
+/**
+ * The hours a hot delivery can be booked for on a date, each by its start: 18 is 6pm to 7pm. On a
+ * same-day date none starts before the kitchen has had an hour after the Cut-off to cook.
+ */
+export function hotHours(rules: Pick<DeliveryRules, 'days' | 'hot'>, deliveryDate: string) {
+  const rule = ruleFor(rules, deliveryDate);
+  if (!rules.hot.enabled || !rule) return [];
+  const from = Math.max(rule.hotFrom ?? rules.hot.from, rule.cutoffDaysBefore === 0 ? rule.cutoffHour + 1 : 0);
+  const to = rule.hotTo ?? rules.hot.to;
+  return Array.from({ length: Math.max(0, to - from) }, (_, i) => from + i);
+}
+
+const clock = (h: number) => (h >= 24 ? 'midnight' : `${h % 12 || 12}${h < 12 ? 'am' : 'pm'}`);
+/** "6pm to 7pm" */
+export const hourLabelFor = (start: number) => `${clock(start)} to ${clock(start + 1)}`;
+/** "hot, 6pm to 7pm", or '' for an Order with no hot Meals. */
+export const hotLabel = (hotHour: number | null | undefined) => (hotHour === null || hotHour === undefined ? '' : `hot, ${hourLabelFor(hotHour)}`);
+
+/** Hot delivery hours for the shop: "12pm to 9pm (Saturday and Sunday 2pm to 8pm)". */
+export function hotHoursText(rules: Pick<DeliveryRules, 'days' | 'hot'>) {
+  const usual = `${clock(rules.hot.from)} to ${clock(rules.hot.to)}`;
+  return windowsText({
+    deliveryWindow: usual,
+    days: rules.days.map(d => ({ ...d, window: `${clock(d.hotFrom ?? rules.hot.from)} to ${clock(d.hotTo ?? rules.hot.to)}` })),
+  });
+}
 
 /** The next delivery dates whose Cut-off hasn't passed, skipping closed dates, soonest first. */
 export function openDates(rules: DeliveryRules, now = new Date(), count = 4): OpenDate[] {
@@ -104,7 +136,7 @@ export function openDates(rules: DeliveryRules, now = new Date(), count = 4): Op
     const date = addDays(today, i);
     if (!ruleFor(rules, date) || closed.has(date)) continue;
     const cutoff = cutoffFor(rules, date);
-    if (cutoff > now) out.push({ date, cutoff: cutoff.toISOString(), window: windowFor(rules, date) });
+    if (cutoff > now) out.push({ date, cutoff: cutoff.toISOString(), window: windowFor(rules, date), hotHours: hotHours(rules, date) });
   }
   return out;
 }

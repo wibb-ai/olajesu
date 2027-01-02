@@ -81,9 +81,9 @@ If we can't make your Order (for example, we can't get an ingredient, or the kit
   },
   {
     heading: 'Delivery and Collection',
-    body: `We deliver on the days, to the areas and for the fees shown in the basket and on our Help page. The delivery window for your Order is in your confirmation email.
+    body: `We deliver on the days, to the areas and for the fees shown in the basket and on our Help page. The delivery window for your Order is in your confirmation email. If any of your Meals are delivered hot, your whole Order comes in the hour you chose.
 
-If you chose Collection, collect your Order from the kitchen on its delivery day, at the times shown.
+Hot Meals are for delivery only. If you chose Collection, collect your Order from the kitchen on its delivery day, at the times shown.
 
 If no one is in when we deliver, we follow the instructions on our Help page. Please make sure the address and phone number you give us are right.`,
   },
@@ -99,15 +99,16 @@ A paid Order can't be changed. To change one, cancel it before the Cut-off and p
   },
   {
     heading: 'If something is wrong',
-    body: `If anything is missing, wrong, damaged, warm on arrival or spoiled, or we miss your delivery, tell us as soon as you can, ideally within 24 hours, with a photo if possible. We'll refund the affected Meals or replace them on your next delivery, whichever you prefer.
+    body: `If anything is missing, wrong, damaged or spoiled, a chilled Meal arrives warm or a hot Meal arrives cold, or we miss your delivery, tell us as soon as you can, ideally within 24 hours, with a photo if possible. We'll refund the affected Meals or replace them on your next delivery, whichever you prefer.
 
 This doesn't affect your legal rights.`,
   },
   {
     heading: 'Keeping your food safe',
-    body: `- Put your Meals in the fridge (5°C or colder) as soon as they arrive.
-- Eat each Meal by the use-by date on the slip in your bag.
-- Reheat until piping hot all the way through, and don't reheat more than once.
+    body: `- Eat Meals delivered hot straight away. Don't keep or reheat them.
+- Put chilled Meals in the fridge (5°C or colder) as soon as they arrive.
+- Eat each chilled Meal by the use-by date on the slip in your bag.
+- Reheat chilled Meals until piping hot all the way through, and don't reheat more than once.
 
 We can't be responsible for food that isn't kept and reheated this way.`,
   },
@@ -219,10 +220,18 @@ export const DEFAULT_HELP: Faq[] = [
   },
   {
     question: 'How do I store and reheat my Meals?',
-    answer: `- Put them in the fridge as soon as they arrive.
+    answer: `- Put chilled Meals in the fridge as soon as they arrive.
 - Eat each one by the use-by date on the slip in your bag.
 - Reheat until piping hot all the way through: in the microwave, stir halfway; on the hob, heat gently with a splash of water.
 - Don't reheat a Meal more than once.`,
+  },
+  {
+    question: 'Can my food be delivered hot?',
+    answer: `Yes. Choose "Hot, ready to eat" when you add a Meal, then pick a delivery hour in your basket. It costs the same as a chilled Meal, and the same Cut-off applies.
+
+If you order hot and chilled Meals together, they all come in the hour you picked. Collection is for chilled Meals only.
+
+Eat hot Meals straight away. Please don't keep or reheat them.`,
   },
   {
     question: 'I have an allergy. What should I do?',

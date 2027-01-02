@@ -25,7 +25,7 @@ The printed sheet that goes in the bag with every Order: each Meal's allergens a
 A named person's dated confirmation that a Meal's ingredients and allergens were checked against every packet label. A Meal can't go on sale without one.
 
 **Allergen table**
-The public list of every Meal and Add-on on the menu against the 14 allergens, with any "may contain" warning. Built from the Allergen checks, so it is never out of step with them; also printed for the kitchen wall.
+The public list of every Meal and Add-on on the menu against the 14 allergens, with any "may contain" warning. Built from the Allergen checks, so it is never out of step with them; also printed for the kitchen wall, with a QR code Customers scan to open it on their phone.
 
 **Order**
 A one-time purchase of Meals and/or Packs, paid by card at checkout. Distinct from a Catering Enquiry.
@@ -39,6 +39,10 @@ The latest time an Order can be placed, or cancelled, for a given delivery day. 
 
 **Same-day delivery**
 A delivery day whose Cut-off falls on that same day, so an Order placed that morning is delivered that afternoon, with its own delivery times. Used at weekends; on other days the Cut-off is days ahead. A Customer can always choose any open delivery day, not only the earliest.
+
+**Hot delivery**
+A Meal delivered ready to eat, chosen Meal by Meal in place of chilled, at the same price and with the same Cut-off. The Customer picks one delivery hour, and the whole Order comes in it, chilled Meals included. Delivery only, never Collection. A hot Meal is eaten straight away, so it has no use-by date on the Customer slip.
+_Avoid_: hot (for spicy Meals, say "hot" only as a spice level)
 
 **Delivery area**
 A named group of postcode districts the kitchen delivers to, with its own delivery fee and an optional Order total from which delivery is free. A Customer outside every Delivery area can only choose Collection.

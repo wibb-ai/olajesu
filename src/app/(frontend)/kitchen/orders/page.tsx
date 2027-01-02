@@ -5,7 +5,7 @@ import b from '../../../../components/kitchen/board.module.css';
 import { DayPicker, KitchenChrome } from '../../../../components/kitchen/KitchenChrome';
 import s from '../../../../components/shop/shop.module.css';
 import { checksForDay } from '../../../../lib/foodSafetyServer';
-import { boardOrder, cookTotals, newOrdersAllDays } from '../../../../lib/kitchenBoard';
+import { boardOrder, byHotHour, cookTotals, hotTimes, newOrdersAllDays } from '../../../../lib/kitchenBoard';
 import { londonToday } from '../../../../lib/staff';
 import { longDay, pickDay, requireStaff } from '../shared';
 
@@ -22,7 +22,8 @@ export default async function OrdersBoard({ searchParams }: Props) {
   const { payload, staff } = await requireStaff(['master-admin', 'kitchen']);
   const { date, orders, days } = await pickDay(payload, (await searchParams).date);
   const [newAll, checks] = await Promise.all([newOrdersAllDays(payload), checksForDay(payload, londonToday())]);
-  const board = orders.map(o => boardOrder(o, staff));
+  const hot = hotTimes(orders);
+  const board = [...orders].sort(byHotHour).map(o => boardOrder(o, staff));
   const cook = cookTotals(orders);
   const accepted = orders.filter(o => o.status === 'accepted').length;
   const cookCount = cook.meals.reduce((n, [, c]) => n + c, 0);
@@ -67,6 +68,11 @@ export default async function OrdersBoard({ searchParams }: Props) {
         <p className={s.subtle} style={{ margin: '0 0 10px', fontSize: 14 }}>
           From Accepted and Cooking Orders.{newHere ? ` ${newHere} New Order${newHere === 1 ? ' isn’t' : 's aren’t'} counted until accepted.` : ''}
         </p>
+        {hot.length > 0 && (
+          <div className={s.calloutWarn} style={{ margin: '0 0 12px', fontSize: 15 }}>
+            <b>Hot deliveries:</b> {hot.map(([time, n]) => `${time}, ${n} Order${n === 1 ? '' : 's'}`).join('; ')}
+          </div>
+        )}
         {cook.meals.length ? (
           <div className={b.cook}>
             {cook.meals.map(([name, n]) => (

@@ -1,6 +1,7 @@
 import type { Payload } from 'payload';
 
 import type { Order } from '../payload-types';
+import { hourLabelFor } from './delivery';
 import { kitchenLists, orderCutoff } from './orderEmails';
 import type { OrderItem, OrderMeal } from './orders';
 import { stepLabel, stepOf, type StepKey } from './orderSteps';
@@ -24,6 +25,8 @@ export type BoardOrder = {
   step: StepKey;
   stepLabel: string;
   collection: boolean;
+  /** "6pm to 7pm" when any of it is delivered hot: the whole Order goes out for that hour. */
+  hotTime: string | null;
   name: string;
   day: string;
   lines: BoardLine[];
@@ -57,6 +60,7 @@ export function boardOrder(o: Order, staff: Staff, now = new Date()): BoardOrder
     step: stepOf(o.status) ?? 'new',
     stepLabel: stepLabel(o.status, o.fulfilment),
     collection: o.fulfilment === 'collection',
+    hotTime: typeof o.hotHour === 'number' ? hourLabelFor(o.hotHour) : null,
     name: o.customerName || 'Customer',
     day,
     lines,
@@ -78,6 +82,16 @@ export function boardOrder(o: Order, staff: Staff, now = new Date()): BoardOrder
 export function cookTotals(orders: Order[]) {
   const lists = kitchenLists(orders.filter(o => o.status === 'accepted' || o.status === 'preparing'));
   return { meals: lists.cook, addOns: lists.addOns };
+}
+
+/** Hot Orders first, by their hour, then the rest as they were. */
+export const byHotHour = (a: Pick<Order, 'hotHour'>, b: Pick<Order, 'hotHour'>) => (a.hotHour ?? 99) - (b.hotHour ?? 99);
+
+/** How many Orders go out hot in each hour: [["6pm to 7pm", 2]], Orders already out left off. */
+export function hotTimes(orders: Order[]): [string, number][] {
+  const hours = new Map<number, number>();
+  for (const o of orders) if (typeof o.hotHour === 'number' && !['out-for-delivery', 'delivered'].includes(o.status)) hours.set(o.hotHour, (hours.get(o.hotHour) ?? 0) + 1);
+  return [...hours].sort((a, b) => a[0] - b[0]).map(([h, n]) => [hourLabelFor(h), n]);
 }
 
 /** New Orders on any day from today, so none waits unseen behind the day picker. */

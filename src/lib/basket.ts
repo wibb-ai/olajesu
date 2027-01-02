@@ -48,8 +48,8 @@ export type MenuPack = { size: number; discountPercent: number };
 
 export type Menu = { meals: MenuMeal[]; addOns: MenuAddOn[]; packs: MenuPack[] };
 
-/** One Meal as the Customer configured it. */
-export type Choice = { mealId: number; optionId: string | null; addOnIds: number[] };
+/** One Meal as the Customer configured it. `hot` is Hot delivery (CONTEXT.md); otherwise it comes chilled. */
+export type Choice = { mealId: number; optionId: string | null; addOnIds: number[]; hot?: boolean };
 export type BasketLine = { key: string; choice: Choice; qty: number };
 export type BasketPack = { key: string; size: number; items: Choice[] };
 export type Basket = {
@@ -84,7 +84,7 @@ export const defaultChoice = (meal: MenuMeal): Choice => ({
 });
 
 export const sameChoice = (a: Choice, b: Choice) =>
-  a.mealId === b.mealId && a.optionId === b.optionId && [...a.addOnIds].sort().join() === [...b.addOnIds].sort().join();
+  a.mealId === b.mealId && a.optionId === b.optionId && !!a.hot === !!b.hot && [...a.addOnIds].sort().join() === [...b.addOnIds].sort().join();
 
 /** A Meal's own price for a choice (its Option if it has one), before any Pack discount. */
 export function mealPence(menu: Menu, choice: Choice): number | null {
@@ -103,9 +103,24 @@ export const packDiscountPence = (pence: number, percent: number) => Math.round(
 export function describeChoice(menu: Menu, choice: Choice) {
   const meal = mealById(menu, choice.mealId);
   const option = meal?.options.find(o => o.id === choice.optionId);
-  const name = meal ? (option ? `${meal.name}, ${option.name.toLowerCase()}` : meal.name) : 'Meal no longer on the menu';
+  const plain = meal ? (option ? `${meal.name}, ${option.name.toLowerCase()}` : meal.name) : 'Meal no longer on the menu';
+  // "Delivered hot", not "hot": some Meals are spicy.
+  const name = choice.hot ? `${plain} (delivered hot)` : plain;
   const addOns = choice.addOnIds.map(id => addOnById(menu, id)?.name).filter(Boolean).join(', ');
   return { name, addOns };
+}
+
+/** Every Meal choice in the basket, in Packs or not. */
+const allChoices = (basket: Basket) => [...basket.lines.map(l => l.choice), ...basket.packs.flatMap(p => p.items)];
+export const hasHot = (basket: Basket) => allChoices(basket).some(c => c.hot);
+export const allHot = (basket: Basket) => allChoices(basket).every(c => c.hot);
+
+/** Makes every Meal in the basket hot, or every one chilled. Lines that become the same are joined. */
+export function setAllHot(basket: Basket, hot: boolean): Basket {
+  const change = ({ mealId, optionId, addOnIds }: Choice): Choice => ({ mealId, optionId, addOnIds, ...(hot ? { hot: true } : {}) });
+  let next: Basket = { ...basket, lines: [], packs: basket.packs.map(p => ({ ...p, items: p.items.map(change) })) };
+  for (const l of basket.lines) next = addLine(next, change(l.choice), l.qty);
+  return next;
 }
 
 export type PricedPack = {
@@ -234,10 +249,14 @@ export function mergePacks(basket: Basket, keys: readonly [string, string], size
 /**
  * Brings a basket up to date with today's menu. Anything no longer on sale is taken out
  * (its Pack slot reopens); a Pack size no longer offered becomes single Meals. Returns the
- * Customer-facing messages for whatever changed.
+ * Customer-facing messages for whatever changed. When Hot delivery is off, hot Meals become chilled.
  */
-export function reconcile(menu: Menu, basket: Basket): { basket: Basket; changes: string[] } {
+export function reconcile(menu: Menu, basket: Basket, hotOn: boolean): { basket: Basket; changes: string[] } {
   const changes: string[] = [];
+  if (!hotOn && hasHot(basket)) {
+    basket = setAllHot(basket, false);
+    changes.push('Hot delivery isn’t available at the moment, so your Meals will come chilled.');
+  }
   const fix = (choice: Choice): Choice | null => {
     const meal = mealById(menu, choice.mealId);
     if (!meal || meal.soldOut) {

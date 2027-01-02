@@ -72,13 +72,15 @@
     display: none;
   }
 
+  /* Two flowing columns, not rows: uneven boxes leave no gaps, so it all fits on one sheet. */
   .grid {
-    grid-template-columns: 1fr 1fr;
-    gap: 0 8mm;
+    display: block;
+    columns: 2;
+    column-gap: 6mm;
   }
 
-  .grid {
-    align-items: start;
+  .grid .section {
+    break-inside: avoid;
   }
 
   .section {

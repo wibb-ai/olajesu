@@ -2,8 +2,8 @@
 
 import Link from 'next/link';
 
-import { describeChoice, gbp, singlesPrice } from '../../lib/basket';
-import { shortCutoffLabel, shortDateLabel } from '../../lib/delivery';
+import { allHot, describeChoice, gbp, singlesPrice } from '../../lib/basket';
+import { hourLabelFor, shortCutoffLabel, shortDateLabel } from '../../lib/delivery';
 import { ADDRESS_LIMITS } from '../../lib/deliveryAddress';
 import { useShop } from './basketStore';
 import { PackSlots } from './parts';
@@ -126,6 +126,21 @@ export function BasketSheet() {
           </div>
         );
       })}
+
+      {!empty && shop.hotOffered && (
+        <div className={s.calloutActions} style={{ margin: '10px 0 0' }}>
+          {!allHot(shop.basket) && shop.fulfilment === 'delivery' && (
+            <button className={s.linkBtn} onClick={() => shop.setAllHot(true)}>
+              Have everything delivered hot
+            </button>
+          )}
+          {shop.hotInBasket && (
+            <button className={s.linkBtn} onClick={() => shop.setAllHot(false)}>
+              Have everything chilled
+            </button>
+          )}
+        </div>
+      )}
 
       {priced.saved > 0 && (
         <div className={s.row} style={{ color: 'var(--green)' }}>
@@ -275,8 +290,23 @@ function HowAndWhen() {
       {day && (
         <div className={s.subtle}>
           Order by {shortCutoffLabel(day.cutoff)}. You can cancel for a full refund until then.
-          {fulfilment === 'delivery' && day.window && ` We deliver ${day.window}.`}
+          {fulfilment === 'delivery' && day.window && !shop.hotInBasket && ` We deliver ${day.window}.`}
         </div>
+      )}
+      {day && shop.hotInBasket && fulfilment === 'delivery' && (
+        <>
+          <div className={s.subtle} id="basket-hot-hour">
+            {allHot(shop.basket) ? 'What time would you like your hot Meals?' : 'What time would you like your Order? Your chilled Meals come with your hot ones.'}
+          </div>
+          <div className={s.chips} role="radiogroup" aria-labelledby="basket-hot-hour">
+            {day.hotHours.map(h => (
+              <button key={h} type="button" role="radio" aria-checked={shop.hotHour === h} className={shop.hotHour === h ? s.chipOn : s.chip} onClick={() => shop.setHotHour(h)}>
+                {hourLabelFor(h)}
+              </button>
+            ))}
+          </div>
+          {!day.hotHours.length && <div className={s.subtle}>We don’t deliver hot on this day. Choose another day, or have everything chilled.</div>}
+        </>
       )}
 
       {fulfilment === 'delivery' ? (

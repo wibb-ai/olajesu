@@ -27,7 +27,9 @@ export default async function Slip({ params, searchParams }: Props) {
 
   const deliveryDay = order.deliveryDate.slice(0, 10);
   const meals = slipMeals(order, await batchesBetween(payload, daysBefore(deliveryDay, 31), deliveryDay));
-  const undated = meals.filter(m => !m.useBy);
+  const undated = meals.filter(m => !m.useBy && !m.hot);
+  const anyHot = meals.some(m => m.hot);
+  const anyChilled = meals.some(m => !m.hot);
   const name = (order.customerName ?? '').trim().split(/\s+/)[0];
   const { business, contact } = businessConfig;
 
@@ -49,24 +51,40 @@ export default async function Slip({ params, searchParams }: Props) {
         </div>
       </div>
       <hr className={r.rule} />
-      <div style={{ fontWeight: 800 }}>ALLERGENS AND USE-BY DATES</div>
+      <div style={{ fontWeight: 800 }}>{anyChilled ? 'ALLERGENS AND USE-BY DATES' : 'ALLERGENS'}</div>
       {meals.map(m => (
         <div key={m.line} className={r.slipMeal}>
           <div style={{ fontWeight: 800 }}>
             {m.qty} × {m.line}
           </div>
-          <div>
-            Use by: <b>{m.useBy ? shortDay(m.useBy) : '____ / ____ / ____'}</b>
-          </div>
+          {m.hot ? (
+            <div>
+              <b>Eat straight away</b>
+            </div>
+          ) : (
+            <div>
+              Use by: <b>{m.useBy ? shortDay(m.useBy) : '____ / ____ / ____'}</b>
+            </div>
+          )}
           <div>{m.allergens.length ? <>Contains: <b>{m.allergens.join(', ')}</b></> : 'Contains none of the 14 allergens'}</div>
           {m.mayContain && <div>May contain: {m.mayContain}</div>}
         </div>
       ))}
       <div className={r.small}>Everything is cooked in one kitchen that handles all 14 major allergens, so we can&apos;t promise any meal is free from traces.</div>
       <hr className={r.rule} />
-      <div style={{ fontWeight: 800 }}>KEEP IT FRESH</div>
-      <div>Put your meals in the fridge (5°C or colder) straight away.</div>
-      <div>Heat until piping hot all the way through. Don&apos;t reheat more than once.</div>
+      {anyHot && (
+        <>
+          <div style={{ fontWeight: 800 }}>DELIVERED HOT</div>
+          <div>Eat these meals while they&apos;re hot. Please don&apos;t keep or reheat them.</div>
+        </>
+      )}
+      {anyChilled && (
+        <>
+          <div style={{ fontWeight: 800, marginTop: anyHot ? '2mm' : 0 }}>{anyHot ? 'CHILLED MEALS' : 'KEEP IT FRESH'}</div>
+          <div>Put {anyHot ? 'these' : 'your meals'} in the fridge (5°C or colder) straight away.</div>
+          <div>Heat until piping hot all the way through. Don&apos;t reheat more than once.</div>
+        </>
+      )}
       <hr className={r.rule} />
       <div className={`${r.center} ${r.small}`}>
         Something not right? Tell us within 24 hours.

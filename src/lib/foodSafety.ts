@@ -32,6 +32,7 @@ export type Limits = {
   coolMinutes: number;
   coolMax: number;
   deliveryMax: number;
+  hotMin: number;
   chilledInMax: number;
   frozenInMax: number;
 };
@@ -45,6 +46,7 @@ export const DEFAULT_LIMITS: Limits = {
   coolMinutes: 90,
   coolMax: 8,
   deliveryMax: 8,
+  hotMin: 63,
   chilledInMax: 8,
   frozenInMax: -15,
 };
@@ -101,7 +103,8 @@ export const DEFAULT_RULES: FoodSafetyRules = {
 export type RecordInput = {
   kind: RecordKind;
   unit?: string;
-  slot?: 'opening' | 'closing' | 'leaving' | 'last-drop';
+  /** `hot-…` are the delivery checks on food delivered hot; `served-hot` is a Batch with none left to cool. */
+  slot?: 'opening' | 'closing' | 'leaving' | 'last-drop' | 'hot-leaving' | 'hot-last-drop' | 'served-hot';
   reading?: number | null;
   reading2?: number | null;
   minutes?: number | null;
@@ -115,6 +118,11 @@ export type RecordInput = {
   note?: string;
   action?: string;
 };
+
+export const isHotSlot = (slot: string | null | undefined) => !!slot?.startsWith('hot-');
+
+/** Whether a day's deliveries include chilled Meals, hot ones, or both. */
+export type Delivering = { chilled: boolean; hot: boolean };
 
 export type Judgement = { outcome: Outcome; summary: string; reason?: string };
 
@@ -152,6 +160,7 @@ export function judge(input: RecordInput, rules: FoodSafetyRules): Judgement | {
       return r >= L.cookMin ? { outcome: 'ok', summary } : { outcome: 'problem', summary, reason: `Below ${deg(L.cookMin)}. Keep cooking and probe it again.` };
     }
     case 'cooling': {
+      if (input.slot === 'served-hot') return { outcome: 'ok', summary: `${input.mealName ?? 'Batch'}: all delivered hot, none left to cool` };
       if (!isNum(r)) return { error: 'Enter the temperature going into the fridge.' };
       if (!isNum(input.minutes)) return { error: 'The cooling time is missing.' };
       const summary = `${input.mealName ?? 'Batch'} into the fridge after ${input.minutes} min: ${deg(r)}`;
@@ -161,6 +170,10 @@ export function judge(input: RecordInput, rules: FoodSafetyRules): Judgement | {
     }
     case 'delivery-temp': {
       if (!isNum(r)) return { error: 'Enter the food temperature.' };
+      if (isHotSlot(input.slot)) {
+        const hot = `Hot delivery food ${input.slot === 'hot-last-drop' ? 'at the last drop' : 'leaving the kitchen'}: ${deg(r)}`;
+        return r >= L.hotMin ? { outcome: 'ok', summary: hot } : { outcome: 'problem', summary: hot, reason: `Below ${deg(L.hotMin)}: reheat it to at least ${deg(L.cookMin)}, or don’t serve it.` };
+      }
       const summary = `Delivery food ${input.slot === 'last-drop' ? 'at the last drop' : 'leaving the kitchen'}: ${deg(r)}`;
       return r <= L.deliveryMax ? { outcome: 'ok', summary } : { outcome: 'problem', summary, reason: `Above ${deg(L.deliveryMax)}.` };
     }
@@ -215,7 +228,7 @@ export type SavedRecord = {
   batch?: number | null;
 };
 
-export type DueItem = { key: string; label: string; kind: RecordKind; unit?: string; slot?: string; batchId?: number; tasks?: string[]; masterOnly?: boolean };
+export type DueItem = { key: string; label: string; kind: RecordKind; unit?: string; slot?: string; batchId?: number; tasks?: string[]; masterOnly?: boolean; servedHot?: boolean };
 
 const WEEKDAY = (day: string) => String(new Date(`${day}T12:00:00Z`).getUTCDay());
 export const isKitchenDay = (rules: FoodSafetyRules, day: string) => rules.kitchenDays.includes(WEEKDAY(day));
@@ -224,7 +237,7 @@ export const daysBetween = (a: string, b: string) => Math.round((Date.parse(`${b
 /**
  * What's still due on a day. `today` is the records of that day; `recent` covers the last 31
  * days (for weekly and monthly checks); `batches` are the Batches cooked that day; `delivering`
- * says whether delivery Orders go out that day.
+ * says what goes out that day. A Batch may be used up by hot deliveries, so then cooling can be skipped.
  */
 export function dueFor(
   day: string,
@@ -232,7 +245,7 @@ export function dueFor(
   today: SavedRecord[],
   recent: SavedRecord[],
   batches: { id: number; mealName: string; cooked: boolean; cooled: boolean }[],
-  delivering: boolean,
+  delivering: Delivering,
 ): DueItem[] {
   const due: DueItem[] = [];
   const has = (kind: string, f: (r: SavedRecord) => boolean = () => true) => today.some(r => r.kind === kind && f(r));
@@ -248,11 +261,17 @@ export function dueFor(
   }
   for (const b of batches) {
     if (!b.cooked) due.push({ key: `cook-${b.id}`, label: `${b.mealName}: probe again (not hot enough yet)`, kind: 'cooking', batchId: b.id });
-    else if (!b.cooled) due.push({ key: `cool-${b.id}`, label: `${b.mealName}: into the fridge`, kind: 'cooling', batchId: b.id });
+    else if (!b.cooled) due.push({ key: `cool-${b.id}`, label: `${b.mealName}: into the fridge`, kind: 'cooling', batchId: b.id, servedHot: delivering.hot });
   }
-  if (delivering) {
+  if (delivering.hot) {
+    for (const slot of ['hot-leaving', 'hot-last-drop'] as const) {
+      if (!has('delivery-temp', r => r.slot === slot))
+        due.push({ key: `delivery-${slot}`, label: slot === 'hot-leaving' ? 'Hot delivery food temperature as it leaves' : 'Hot delivery food temperature at the last drop', kind: 'delivery-temp', slot });
+    }
+  }
+  if (delivering.chilled) {
     for (const slot of ['leaving', 'last-drop'] as const) {
-      if (!has('delivery-temp', r => r.slot === slot)) due.push({ key: `delivery-${slot}`, label: slot === 'leaving' ? 'Delivery food temperature as it leaves' : 'Delivery food temperature at the last drop', kind: 'delivery-temp', slot });
+      if (!has('delivery-temp', r => r.slot === slot)) due.push({ key: `delivery-${slot}`, label: slot === 'leaving' ? 'Chilled delivery food temperature as it leaves' : 'Chilled delivery food temperature at the last drop', kind: 'delivery-temp', slot });
     }
   }
   if (kitchenDay) {

@@ -12,6 +12,7 @@ import { currentCustomer, normaliseEmail, summary } from '../../../../../lib/acc
 import { ShopShell } from '../../../../../components/shop/ShopShell';
 import s from '../../../../../components/shop/shop.module.css';
 import { businessConfig } from '../../../../../config/businessConfig';
+import { hotLabel } from '../../../../../lib/delivery';
 import { loadShopDelivery } from '../../../../../lib/deliverySettings';
 import { getMenu } from '../../../../../lib/menu';
 import { afterPaid } from '../../../../../lib/afterPaid';
@@ -67,7 +68,7 @@ export default async function OrderConfirmed({ params, searchParams }: Props) {
             </div>
             <h1 className={s.h2}>Thank you, your Order is confirmed</h1>
             <p className={s.body}>
-              Order <b style={{ color: 'var(--ink)' }}>{order.number}</b> · for delivery on <b style={{ color: 'var(--ink)' }}>{delivery}</b>.
+              Order <b style={{ color: 'var(--ink)' }}>{order.number}</b> · for delivery on <b style={{ color: 'var(--ink)' }}>{delivery}{typeof order.hotHour === 'number' ? `, ${hotLabel(order.hotHour)}` : ''}</b>.
             </p>
           </>
         ) : (

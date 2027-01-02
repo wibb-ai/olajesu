@@ -39,6 +39,29 @@ export function MealSheet() {
         </>
       )}
 
+      {shop.hotOffered && (
+        <>
+          <div className={s.label} id="hot-or-chilled">Hot or chilled?</div>
+          <div className={s.chips} role="radiogroup" aria-labelledby="hot-or-chilled">
+            {[false, true].map(hot => (
+              <button
+                key={String(hot)}
+                type="button"
+                role="radio"
+                aria-checked={!!choice.hot === hot}
+                className={!!choice.hot === hot ? s.chipOn : s.chip}
+                onClick={() => shop.setChoice({ ...choice, hot: hot || undefined })}
+              >
+                {hot ? 'Hot, ready to eat' : 'Chilled, to heat at home'}
+              </button>
+            ))}
+          </div>
+          <p className={s.subtle} style={{ margin: '8px 0 0' }}>
+            {choice.hot ? 'Same price, delivery only. Pick your delivery hour in the basket.' : 'Keeps in the fridge until its use-by date.'}
+          </p>
+        </>
+      )}
+
       {meal.addOnIds.length > 0 && (
         <>
           <div className={s.label}>Add-ons</div>

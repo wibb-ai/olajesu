@@ -172,6 +172,7 @@ function OrderCard({ order, fresh, onMoved }: { order: BoardOrder; fresh: boolea
         </Link>
         <span className={s.tag}>{order.collection ? 'Collect' : 'Delivery'}</span>
       </div>
+      {order.hotTime && <div className={b.hot}>HOT, {order.hotTime}</div>}
       <div style={{ fontWeight: 700 }}>{order.name}</div>
       <ul className={b.lines}>
         {order.lines.map((l, i) => (

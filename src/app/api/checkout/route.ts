@@ -3,8 +3,8 @@ import { getPayload, type Payload } from 'payload';
 import type Stripe from 'stripe';
 
 import { currentCustomer } from '../../../lib/account';
-import { reconcile, type Basket, type Choice } from '../../../lib/basket';
-import { areaFor, dateLabel, deliveryFee, normalisePostcode, openDates } from '../../../lib/delivery';
+import { hasHot, reconcile, type Basket, type Choice } from '../../../lib/basket';
+import { areaFor, dateLabel, deliveryFee, hotLabel, normalisePostcode, openDates } from '../../../lib/delivery';
 import { formatDeliveryAddress, parseAddressLines, parseDeliveryNotes } from '../../../lib/deliveryAddress';
 import { capacityProblem, getDeliveryRules } from '../../../lib/deliverySettings';
 import { getMenu } from '../../../lib/menu';
@@ -36,6 +36,7 @@ export async function POST(request: Request) {
     updateSavedDetails?: unknown;
     fulfilment?: unknown;
     deliveryDate?: unknown;
+    hotHour?: unknown;
     postcode?: unknown;
     address?: unknown;
     deliveryNotes?: unknown;
@@ -48,8 +49,9 @@ export async function POST(request: Request) {
   const basket = parseBasket(body.basket);
   if (!basket) return json({ error: 'Your basket could not be read. Please refresh the page and try again.' }, 400);
 
-  const menu = await getMenu();
-  const { basket: current, changes } = reconcile(menu, basket);
+  const payload = await getPayload({ config });
+  const [menu, rules] = await Promise.all([getMenu(), getDeliveryRules(payload)]);
+  const { basket: current, changes } = reconcile(menu, basket, rules.hot.enabled);
   if (changes.length) {
     // Never charge for something that just changed: show the Customer first.
     return json({ error: 'Your basket changed.', changes, basket: current }, 409);
@@ -66,8 +68,6 @@ export async function POST(request: Request) {
   }
 
   // Delivery or collection, the day, and the fee (Delivery and collection settings).
-  const payload = await getPayload({ config });
-  const rules = await getDeliveryRules(payload);
   const open = openDates(rules);
   const day = open.find(d => d.date === body.deliveryDate);
   if (!day) return json({ error: 'That day is no longer available. Please choose another day.', dates: open }, 409);
@@ -91,6 +91,14 @@ export async function POST(request: Request) {
     fee = deliveryFee(area, snapshot.subtotal);
     areaName = area.name;
   }
+  // Hot Meals: the whole Order comes in the hour the Customer chose.
+  let hotHour: number | null = null;
+  if (hasHot(current)) {
+    if (fulfilment === 'collection') return json({ error: 'Hot Meals are for delivery only. Choose delivery, or have them chilled.' }, 400);
+    hotHour = day.hotHours.find(h => h === body.hotHour) ?? null;
+    if (hotHour === null) return json({ error: 'Choose an hour for your hot delivery.' }, 400);
+  }
+  const arriving = hotHour === null ? when : `${when}, ${hotLabel(hotHour)}`;
   const full = await capacityProblem(payload, rules, day.date, snapshot.items, when);
   if (full) return json({ error: full }, 409);
 
@@ -107,6 +115,7 @@ export async function POST(request: Request) {
       status: 'awaiting-payment',
       deliveryDate: day.date,
       cutoffAt: day.cutoff,
+      hotHour,
       fulfilment,
       deliveryFee: fee,
       summary: snapshot.summary,
@@ -133,7 +142,7 @@ export async function POST(request: Request) {
       locale: 'en-GB',
       line_items: [
         ...snapshot.stripeLines,
-        ...(fee > 0 ? [{ quantity: 1, price_data: { currency: 'gbp', unit_amount: Math.round(fee * 100), product_data: { name: `Delivery to ${areaName}, ${when}` } } }] : []),
+        ...(fee > 0 ? [{ quantity: 1, price_data: { currency: 'gbp', unit_amount: Math.round(fee * 100), product_data: { name: `Delivery to ${areaName}, ${arriving}` } } }] : []),
       ],
       // No address on Stripe's page: the delivery address was given on our checkout. Stripe asks
       // only for the card (with its billing postcode), the name and the phone number.
@@ -144,7 +153,7 @@ export async function POST(request: Request) {
       payment_intent_data: { metadata: { orderId: String(order.id), orderNumber: order.number } },
       custom_text: {
         submit: {
-          message: `${fulfilment === 'collection' ? 'Collection' : `Delivery to ${deliveryAddress?.split('\n').join(', ')},`} on ${when}. Fresh food: you can cancel for a full refund until the order cut-off, but not after, as cooking has started.`,
+          message: `${fulfilment === 'collection' ? 'Collection' : `Delivery to ${deliveryAddress?.split('\n').join(', ')},`} on ${arriving}. Fresh food: you can cancel for a full refund until the order cut-off, but not after, as cooking has started.`,
         },
       },
       expires_at: Math.floor(Date.now() / 1000) + 60 * 60,
@@ -187,11 +196,11 @@ function parseBasket(value: unknown): Basket | null {
   const isInt = (n: unknown): n is number => Number.isInteger(n) && (n as number) > 0 && (n as number) < 1e9;
   const choice = (c: unknown): Choice | null => {
     if (!c || typeof c !== 'object') return null;
-    const { mealId, optionId, addOnIds } = c as Record<string, unknown>;
+    const { mealId, optionId, addOnIds, hot } = c as Record<string, unknown>;
     if (!isInt(mealId)) return null;
     if (optionId !== null && typeof optionId !== 'string') return null;
     if (!Array.isArray(addOnIds) || addOnIds.length > 20 || !addOnIds.every(isInt)) return null;
-    return { mealId, optionId: optionId as string | null, addOnIds: [...new Set(addOnIds)] };
+    return { mealId, optionId: optionId as string | null, addOnIds: [...new Set(addOnIds)], ...(hot === true ? { hot: true } : {}) };
   };
   if (!Array.isArray(v.lines) || !Array.isArray(v.packs) || v.lines.length > 100 || v.packs.length > 20) return null;
   const lines = [];

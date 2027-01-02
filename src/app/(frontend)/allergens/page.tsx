@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { connection } from 'next/server';
+import QRCode from 'qrcode';
 
 import { PrintButton } from '../../../components/shop/PrintButton';
 import { ShopShell } from '../../../components/shop/ShopShell';
@@ -18,12 +19,15 @@ export const metadata: Metadata = {
   alternates: { canonical: '/allergens' },
 };
 
+/** Where the QR code leads: always the live site, because printed copies outlast a preview. */
+const TABLE_URL = 'https://olajesu.com/allergens';
+
 type Row = { id: string; name: string; href?: string; allergens: string[]; mayContain: string };
 
 /**
  * The Allergen table (CONTEXT.md): every Meal and Add-on on the menu against the 14 allergens.
  * Built from the same fields as the Allergen checks, so it can't drift from them. Prints on A4
- * for the kitchen wall.
+ * for the kitchen wall, with a QR code Customers can scan to open this page on their own phone.
  */
 export default async function AllergensPage() {
   await connection();
@@ -35,17 +39,28 @@ export default async function AllergensPage() {
   const addOns: Row[] = menu.addOns.map(a => ({ id: `a${a.id}`, name: a.name, allergens: a.allergens, mayContain: a.mayContain }));
   const printed = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/London' });
 
+  const qr = await QRCode.toString(TABLE_URL, { type: 'svg', margin: 4, errorCorrectionLevel: 'M' });
+
   return (
     <ShopShell menu={menu} delivery={await loadShopDelivery()} account={summary(customer)}>
       <div className={s.container} style={{ paddingTop: 24 }}>
-        <div className={s.eyebrow}>Allergens</div>
-        <h1 className={s.h2} style={{ marginTop: 0 }}>
-          What’s in <span className={s.accent}>every Meal.</span>
-        </h1>
-        <p className={s.subtle} style={{ maxWidth: 640, fontSize: 14, lineHeight: 1.6 }}>
-          A ● means the item contains that allergen. Each Meal page lists the full ingredients, with allergens in bold. Everything is cooked in one kitchen that also
-          handles the other allergens, so if you have a severe allergy, message us before you order.
-        </p>
+        <div className={s.allergenTop}>
+          <div>
+            <div className={s.eyebrow}>Allergens</div>
+            <h1 className={s.h2} style={{ marginTop: 0 }}>
+              What’s in <span className={s.accent}>every Meal.</span>
+            </h1>
+            <p className={s.subtle} style={{ maxWidth: 640, fontSize: 14, lineHeight: 1.6 }}>
+              A ● means the item contains that allergen. Each Meal page lists the full ingredients, with allergens in bold. Everything is cooked in one kitchen that
+              also handles the other allergens, so if you have a severe allergy, message us before you order.
+            </p>
+          </div>
+          <div className={s.allergenQr}>
+            <img src={`data:image/svg+xml,${encodeURIComponent(qr)}`} alt="QR code that opens olajesu.com/allergens" width={150} height={150} />
+            <b>Scan for allergens</b>
+            <span>olajesu.com/allergens</span>
+          </div>
+        </div>
         <div className={s.noPrint} style={{ margin: '12px 0 16px' }}>
           <PrintButton />
         </div>

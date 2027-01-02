@@ -176,6 +176,10 @@ export interface Order {
   deliveryDate: string;
   fulfilment: 'delivery' | 'collection';
   /**
+   * The hour the Customer chose, on the 24-hour clock: 18 means 6pm to 7pm.
+   */
+  hotHour?: number | null;
+  /**
    * Fixed when the Order was placed: the last moment the Customer can cancel.
    */
   cutoffAt?: string | null;
@@ -364,7 +368,7 @@ export interface Meal {
    */
   price?: number | null;
   /**
-   * Only for Meals with a protein choice, e.g. Jollof Rice. The Customer must pick one.
+   * A protein choice (e.g. Chicken) or a container size (e.g. 500ml), not both. Write sizes as a number and ml. The Customer must pick one.
    */
   options?:
     | {
@@ -412,6 +416,9 @@ export interface Meal {
     checkedBy?: (number | null) | User;
     checkedAt?: string | null;
   };
+  /**
+   * Not shown on Meals sold by size (500ml, 650ml).
+   */
   portionGrams?: number | null;
   spice?: ('none' | 'mild' | 'medium' | 'hot') | null;
   /**
@@ -539,7 +546,7 @@ export interface FoodSafetyRecord {
    */
   corrects?: (number | null) | FoodSafetyRecord;
   unit?: string | null;
-  slot?: ('opening' | 'closing' | 'leaving' | 'last-drop') | null;
+  slot?: ('opening' | 'closing' | 'leaving' | 'last-drop' | 'hot-leaving' | 'hot-last-drop' | 'served-hot') | null;
   reading?: number | null;
   reading2?: number | null;
   minutes?: number | null;
@@ -792,6 +799,7 @@ export interface OrdersSelect<T extends boolean = true> {
   status?: T;
   deliveryDate?: T;
   fulfilment?: T;
+  hotHour?: T;
   cutoffAt?: T;
   addressCheck?: T;
   summary?: T;
@@ -1149,6 +1157,12 @@ export interface DeliverySetting {
          * Only if this day isn’t the usual Delivery times below, e.g. "4pm to 8pm" for same-day delivery.
          */
         window?: string | null;
+        /**
+         * For same-day delivery, leave time to cook after the Cut-off.
+         */
+        hotFrom?:
+          ('8' | '9' | '10' | '11' | '12' | '13' | '14' | '15' | '16' | '17' | '18' | '19' | '20' | '21') | null;
+        hotTo?: ('9' | '10' | '11' | '12' | '13' | '14' | '15' | '16' | '17' | '18' | '19' | '20' | '21' | '22') | null;
         id?: string | null;
       }[]
     | null;
@@ -1188,6 +1202,14 @@ export interface DeliverySetting {
    * The usual times, told to Customers, e.g. "12pm to 8pm". A delivery day can have its own.
    */
   deliveryWindow?: string | null;
+  /**
+   * Customers can have a Meal delivered hot, and then choose an hour for the delivery. Same Cut-offs, prices and delivery fee as chilled Meals.
+   */
+  hot: {
+    enabled?: boolean | null;
+    from: '8' | '9' | '10' | '11' | '12' | '13' | '14' | '15' | '16' | '17' | '18' | '19' | '20' | '21';
+    to: '9' | '10' | '11' | '12' | '13' | '14' | '15' | '16' | '17' | '18' | '19' | '20' | '21' | '22';
+  };
   /**
    * What happens when a delivery can’t be made. Shown in the Order confirmation.
    */
@@ -1278,6 +1300,10 @@ export interface FoodSafetySetting {
      * Leaving the kitchen and at the last drop.
      */
     deliveryMax: number;
+    /**
+     * Leaving the kitchen and at the last drop. The legal limit is 63°C.
+     */
+    hotMin: number;
     chilledInMax: number;
     frozenInMax: number;
   };
@@ -1432,6 +1458,8 @@ export interface DeliverySettingsSelect<T extends boolean = true> {
         cutoffDaysBefore?: T;
         cutoffHour?: T;
         window?: T;
+        hotFrom?: T;
+        hotTo?: T;
         id?: T;
       };
   closedDates?:
@@ -1452,6 +1480,13 @@ export interface DeliverySettingsSelect<T extends boolean = true> {
         id?: T;
       };
   deliveryWindow?: T;
+  hot?:
+    | T
+    | {
+        enabled?: T;
+        from?: T;
+        to?: T;
+      };
   failedDelivery?: T;
   collection?:
     | T
@@ -1501,6 +1536,7 @@ export interface FoodSafetySettingsSelect<T extends boolean = true> {
         coolMinutes?: T;
         coolMax?: T;
         deliveryMax?: T;
+        hotMin?: T;
         chilledInMax?: T;
         frozenInMax?: T;
       };

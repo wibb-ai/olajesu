@@ -21,6 +21,16 @@ const HOURS = [
   { label: 'Midnight (end of the day)', value: '24' },
 ];
 
+const hourName = (h: number) => (h === 12 ? '12 noon' : h < 12 ? `${h}am` : `${h - 12}pm`);
+const hotHourOptions = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => ({ label: hourName(from + i), value: String(from + i) }));
+const HOT_FROM = hotHourOptions(8, 21);
+const HOT_TO = hotHourOptions(9, 22);
+/** The end must be after the start, when both are given. */
+const afterStart =
+  (start: 'from' | 'hotFrom') =>
+  (value: unknown, { siblingData }: { siblingData: Partial<Record<string, unknown>> }) =>
+    value && siblingData?.[start] && Number(value) <= Number(siblingData[start]) ? 'This must be later than the start.' : true;
+
 /**
  * The delivery rules (capacity ticket: editable settings, values chosen before launch):
  * delivery days with their Cut-offs, closed dates, delivery areas by postcode with fees,
@@ -82,6 +92,19 @@ export const DeliverySettings: GlobalConfig = {
           label: 'Delivery times, if different',
           admin: { description: 'Only if this day isn’t the usual Delivery times below, e.g. "4pm to 8pm" for same-day delivery.' },
         },
+        {
+          type: 'row',
+          fields: [
+            {
+              name: 'hotFrom',
+              type: 'select',
+              options: HOT_FROM,
+              label: 'Hot delivery from, if different',
+              admin: { description: 'For same-day delivery, leave time to cook after the Cut-off.' },
+            },
+            { name: 'hotTo', type: 'select', options: HOT_TO, label: 'Hot delivery until, if different', validate: afterStart('hotFrom') },
+          ],
+        },
       ],
     },
     {
@@ -136,6 +159,22 @@ export const DeliverySettings: GlobalConfig = {
       type: 'text',
       label: 'Delivery times',
       admin: { description: 'The usual times, told to Customers, e.g. "12pm to 8pm". A delivery day can have its own.' },
+    },
+    {
+      name: 'hot',
+      type: 'group',
+      label: 'Hot delivery',
+      admin: { description: 'Customers can have a Meal delivered hot, and then choose an hour for the delivery. Same Cut-offs, prices and delivery fee as chilled Meals.' },
+      fields: [
+        { name: 'enabled', type: 'checkbox', label: 'Customers can choose hot delivery', defaultValue: false },
+        {
+          type: 'row',
+          fields: [
+            { name: 'from', type: 'select', options: HOT_FROM, defaultValue: '12', required: true, label: 'From' },
+            { name: 'to', type: 'select', options: HOT_TO, defaultValue: '21', required: true, label: 'Until', validate: afterStart('from') },
+          ],
+        },
+      ],
     },
     {
       name: 'failedDelivery',

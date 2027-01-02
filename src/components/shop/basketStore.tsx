@@ -8,6 +8,7 @@ import {
   addToActivePack,
   defaultChoice,
   emptyBasket,
+  hasHot,
   mealById,
   mealPence,
   mergePacks,
@@ -19,6 +20,7 @@ import {
   reconcile,
   removeFromPack,
   removePack,
+  setAllHot,
   startPack,
   type Basket,
   type Choice,
@@ -79,7 +81,7 @@ type Sheet = { choice: Choice; qty: number };
 
 function useShopState(menu: Menu, account: AccountSummary, delivery: ShopDelivery) {
   const stored = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
-  const { basket, changes } = useMemo(() => reconcile(menu, stored), [menu, stored]);
+  const { basket, changes } = useMemo(() => reconcile(menu, stored, delivery.hot.enabled), [menu, stored, delivery.hot.enabled]);
   const [notices, setNotices] = useState<string[]>([]);
   const [sheet, setSheet] = useState<Sheet | null>(null);
   const [basketOpen, setBasketOpen] = useState(false);
@@ -92,6 +94,9 @@ function useShopState(menu: Menu, account: AccountSummary, delivery: ShopDeliver
   // How and when: delivery or collection, the day, and (for delivery) the postcode for the fee.
   const [fulfilment, setFulfilment] = useState<Fulfilment>(delivery.areas.length || !delivery.collection.enabled ? 'delivery' : 'collection');
   const [chosenDate, setDeliveryDate] = useState<string | null>(null);
+  // Hot delivery: the hour it comes, and the last answer to "Hot or chilled?", offered again for the next Meal.
+  const [chosenHotHour, setHotHour] = useState<number | null>(null);
+  const [lastHot, setLastHot] = useState(false);
   const [postcode, setPostcode] = useState(account?.postcode ?? '');
   // The rest of the delivery address, asked for here rather than on Stripe's page; filled in from the Account.
   const [address, setAddressState] = useState<AddressLines>({ line1: account?.addressLine1 ?? '', line2: account?.addressLine2 ?? '', city: account?.city ?? '' });
@@ -115,6 +120,10 @@ function useShopState(menu: Menu, account: AccountSummary, delivery: ShopDeliver
 
   // The day: the Customer's choice while it's still open, else the soonest day not fully booked.
   const day = delivery.dates.find(d => d.date === chosenDate && !d.full) ?? delivery.dates.find(d => !d.full) ?? null;
+  const hotInBasket = hasHot(basket);
+  const hotHour = hotInBasket && chosenHotHour !== null && day?.hotHours.includes(chosenHotHour) ? chosenHotHour : null;
+  /** Hot is offered when the Master admin has it on and we deliver at all: it's never for Collection. */
+  const hotOffered = delivery.hot.enabled && delivery.areas.length > 0;
   const validPostcode = normalisePostcode(postcode);
   const area = fulfilment === 'delivery' && validPostcode ? areaFor(delivery, validPostcode) : null;
   const feePence = fulfilment === 'delivery' && area ? Math.round(deliveryFee(area, priced.total / 100) * 100) : 0;
@@ -123,6 +132,10 @@ function useShopState(menu: Menu, account: AccountSummary, delivery: ShopDeliver
   const soldOutInBasket = [...new Set([...basket.lines.map(l => l.choice.mealId), ...basket.packs.flatMap(p => p.items.map(i => i.mealId))])].filter(isSoldOut);
   const howProblem = !day
     ? 'There are no delivery days open right now.'
+    : hotInBasket && fulfilment === 'collection'
+      ? 'Hot Meals are for delivery only. Choose delivery, or have them chilled.'
+    : hotInBasket && hotHour === null
+      ? 'Choose an hour for your hot delivery.'
     : fulfilment === 'delivery' && !validPostcode
       ? 'Enter your delivery postcode.'
       : fulfilment === 'delivery' && !area
@@ -164,7 +177,7 @@ function useShopState(menu: Menu, account: AccountSummary, delivery: ShopDeliver
     openMeal(mealId: number) {
       const meal = mealById(menu, mealId);
       if (!meal || isSoldOut(mealId)) return;
-      setSheet({ choice: defaultChoice(meal), qty: 1 });
+      setSheet({ choice: { ...defaultChoice(meal), ...(hotOffered && lastHot ? { hot: true } : {}) }, qty: 1 });
     },
     closeMeal: () => setSheet(null),
     setChoice: (choice: Choice) => setSheet(s => (s ? { ...s, choice } : s)),
@@ -172,6 +185,7 @@ function useShopState(menu: Menu, account: AccountSummary, delivery: ShopDeliver
 
     confirmMeal() {
       if (!sheet || !sheetMeal) return;
+      setLastHot(!!sheet.choice.hot);
       if (activePack) {
         const result = addToActivePack(basket, sheet.choice, sheet.qty);
         setBasket(result.basket);
@@ -231,6 +245,14 @@ function useShopState(menu: Menu, account: AccountSummary, delivery: ShopDeliver
     setFulfilment,
     day,
     setDeliveryDate,
+    hotOffered,
+    hotInBasket,
+    hotHour,
+    setHotHour,
+    setAllHot(hot: boolean) {
+      setBasket(setAllHot(basket, hot));
+      setLastHot(hot);
+    },
     postcode,
     setPostcode,
     address,
@@ -257,6 +279,7 @@ function useShopState(menu: Menu, account: AccountSummary, delivery: ShopDeliver
             updateSavedDetails: !!account && updateSavedDetails,
             fulfilment,
             deliveryDate: day?.date ?? null,
+            hotHour,
             postcode: fulfilment === 'delivery' ? postcode : null,
             address: fulfilment === 'delivery' ? address : null,
             deliveryNotes: fulfilment === 'delivery' ? deliveryNotes : null,

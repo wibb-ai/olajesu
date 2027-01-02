@@ -63,6 +63,7 @@ function useCancelledCheckout() {
 }
 
 function Hero() {
+  const { hotOffered } = useShop();
   return (
     <section className={s.hero}>
       <div className={s.container}>
@@ -72,7 +73,7 @@ function Hero() {
           <br />
           <span className={s.accent}>ready when you are.</span>
         </h1>
-        <p className={s.heroText}>Jollof, egusi, efo riro and more, cooked fresh in our Manchester kitchen and delivered chilled to your door. Heat, eat, feel at home.</p>
+        <p className={s.heroText}>Jollof, egusi, efo riro and more, cooked fresh in our Manchester kitchen and delivered to your door, {hotOffered ? 'hot and ready to eat, or chilled for later' : 'chilled and ready to heat'}.</p>
         <div className={s.heroButtons}>
           <button className={s.pillDark} onClick={() => scrollTo('ways')}>
             Order meals
@@ -129,9 +130,10 @@ function Featured() {
 }
 
 function Trust() {
+  const { hotOffered } = useShop();
   return (
     <section className={s.trust}>
-      {['Cooked fresh in Manchester', 'Real family recipes', 'Delivered chilled'].map(t => (
+      {['Cooked fresh in Manchester', 'Real family recipes', hotOffered ? 'Delivered hot or chilled' : 'Delivered chilled'].map(t => (
         <div key={t}>
           <span className={s.tick}>✓</span>
           <div>{t}</div>
@@ -142,12 +144,16 @@ function Trust() {
 }
 
 function HowItWorks() {
-  const { menu, delivery } = useShop();
+  const { menu, delivery, hotOffered } = useShop();
   const saving = Math.max(0, ...menu.packs.map(p => p.discountPercent));
   const steps = [
     ['Pick your meals', `Mix soups, stews and rice however you like.${saving ? ` Order a Pack and save up to ${saving}%.` : ''}`],
-    ['We cook', `Everything is made fresh in our Manchester kitchen, then chilled and ${delivery.collection.enabled ? 'delivered or ready to collect' : 'delivered to your door'}.`],
-    ['Heat and eat', 'Keep your meals in the fridge. When you’re hungry, heat until piping hot and tuck in.'],
+    hotOffered
+      ? ['We cook', `Everything is made fresh in our Manchester kitchen. Have it delivered hot at an hour you choose, or chilled for later${delivery.collection.enabled ? '. You can collect chilled meals too' : ''}.`]
+      : ['We cook', `Everything is made fresh in our Manchester kitchen, then chilled and ${delivery.collection.enabled ? 'delivered or ready to collect' : 'delivered to your door'}.`],
+    hotOffered
+      ? ['Eat now or later', 'Tuck into hot meals as soon as they arrive. Keep chilled ones in the fridge, then heat until piping hot.']
+      : ['Heat and eat', 'Keep your meals in the fridge. When you’re hungry, heat until piping hot and tuck in.'],
   ];
   return (
     <section className={s.section}>
@@ -336,7 +342,7 @@ function Standard() {
             ['Cooked from scratch', 'Peppers blended, stews simmered and seasoning built up slowly.'],
             ['A size for every appetite', 'Soups and stews come in 500ml, or 650ml when you want a bit more.'],
             ['Allergens made clear', 'Check the 14 major allergens for every dish before you order.'],
-            ['Dinner in minutes', 'Heat until piping hot, add your swallow or plantain, and tuck in.'],
+            ['Dinner in minutes', 'Heat chilled meals until piping hot, add your swallow or plantain, and tuck in.'],
           ].map(([title, text]) => (
             <div key={title} className={s.standardRow}>
               <h3 className={s.standardTitle}>{title}</h3>

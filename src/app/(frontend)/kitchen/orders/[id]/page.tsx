@@ -56,6 +56,8 @@ export default async function KitchenOrder({ params }: Props) {
         {o.refunded > 0 && ` · ${gbp(o.refunded)} refunded`}
       </p>
 
+      {o.hotTime && <div className={b.hot} style={{ margin: '0 0 14px' }}>HOT: deliver between {o.hotTime.replace(' to ', ' and ')}</div>}
+
       {onSteps && (
         <>
           <div className={b.steps} aria-label="Steps">

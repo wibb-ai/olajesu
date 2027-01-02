@@ -14,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
   if (!shopEnabled()) return {};
   const title = 'Nigerian meal prep in Manchester | OlaJesu';
   const description =
-    'Jollof, egusi, efo riro and more: Nigerian home-cooked Meals, cooked fresh in Manchester and delivered chilled. Save with a Pack of 5 or 10.';
+    'Jollof, egusi, efo riro and more: Nigerian home-cooked Meals, cooked fresh in Manchester and delivered to your door. Save with a Pack of 5 or 10.';
   return { title, description, alternates: { canonical: '/' }, openGraph: { title, description, url: '/' }, twitter: { title, description } };
 }
 

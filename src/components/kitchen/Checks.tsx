@@ -3,10 +3,11 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-import type {
-  DueItem,
-  FoodSafetyRules,
-  RecordKind,
+import {
+  isHotSlot,
+  type DueItem,
+  type FoodSafetyRules,
+  type RecordKind,
 } from "../../lib/foodSafety";
 import s from "../shop/shop.module.css";
 
@@ -29,6 +30,7 @@ export type BatchRow = {
   useBy: string;
   cooked: boolean;
   cooled: boolean;
+  servedHot: boolean;
 };
 
 /** What a form opens for: a due item, a new record of a kind, or a correction of an earlier one. */
@@ -54,6 +56,7 @@ export function presetFor(
     unitKind?: "fridge" | "freezer";
     goodsType?: "chilled" | "frozen" | "ambient";
     second?: boolean;
+    slot?: string;
   } = {},
 ): string {
   const L = rules.limits;
@@ -68,7 +71,8 @@ export function presetFor(
       case "cooling":
         return Math.min(5, L.coolMax);
       case "delivery-temp":
-        return Math.min(5, L.deliveryMax);
+        // Hot food: a little above the limit, so it's still safe at the door.
+        return isHotSlot(o.slot) ? L.hotMin + 7 : Math.min(5, L.deliveryMax);
       case "goods-in":
         return o.goodsType === "frozen"
           ? Math.min(-18, L.frozenInMax)
@@ -81,6 +85,13 @@ export function presetFor(
   })();
   return n === null ? "" : String(n);
 }
+
+const DELIVERY_SLOTS = [
+  ["leaving", "Chilled, leaving the kitchen"],
+  ["last-drop", "Chilled, last drop"],
+  ["hot-leaving", "Hot, leaving the kitchen"],
+  ["hot-last-drop", "Hot, last drop"],
+] as const;
 
 const QUICK: RecordKind[] = ["unit-temp", "delivery-temp", "cooling"];
 
@@ -341,12 +352,12 @@ function QuickTemp({
   const router = useRouter();
   const unitKind = rules.units.find((u) => u.name === item.unit)?.kind;
   const [reading, setReading] = useState(
-    presetFor(item.kind, rules, { unitKind }),
+    presetFor(item.kind, rules, { unitKind, slot: item.slot }),
   );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const confirm = async () => {
+  const confirm = async (slot = item.slot) => {
     setBusy(true);
     setError(null);
     const res = await fetch("/api/kitchen/checks", {
@@ -355,7 +366,7 @@ function QuickTemp({
       body: JSON.stringify({
         kind: item.kind,
         unit: item.unit,
-        slot: item.slot,
+        slot,
         batchId: item.batchId,
         reading,
       }),
@@ -392,12 +403,21 @@ function QuickTemp({
         <button
           className={s.pillDark}
           disabled={busy || reading === ""}
-          onClick={confirm}
+          onClick={() => confirm()}
           style={{ fontSize: 15, padding: "16px 20px", whiteSpace: "nowrap" }}
         >
           {busy ? "Saving…" : `Confirm ${reading}°C`}
         </button>
       </div>
+      {item.servedHot && (
+        <button
+          className={s.linkBtn}
+          disabled={busy}
+          onClick={() => confirm("served-hot")}
+        >
+          None left: it was all delivered hot
+        </button>
+      )}
       {error && <div className={s.calloutWarn}>{error}</div>}
     </div>
   );
@@ -432,6 +452,7 @@ function RecordForm({
       presetFor(kind, rules, {
         unitKind: units.find((u) => u.name === firstUnit)?.kind,
         goodsType: "chilled",
+        slot,
       }),
   );
   const [reading2, setReading2] = useState(
@@ -519,7 +540,8 @@ function RecordForm({
 
   const big = { fontSize: 15, padding: "12px 16px" };
   const temps =
-    ["unit-temp", "cooking", "cooling", "delivery-temp"].includes(kind) ||
+    (["unit-temp", "cooking", "cooling", "delivery-temp"].includes(kind) &&
+      slot !== "served-hot") ||
     (kind === "goods-in" && goodsType !== "ambient");
   const confirmLabel =
     temps && reading !== ""
@@ -569,7 +591,23 @@ function RecordForm({
           </>
         )}
 
-        {(kind === "cooking" || kind === "cooling") && (
+        {kind === "cooling" && (
+          <div className={s.chips}>
+            {[false, true].map((hot) => (
+              <button
+                key={String(hot)}
+                type="button"
+                className={(slot === "served-hot") === hot ? s.chipOn : s.chip}
+                style={big}
+                onClick={() => setSlot(hot ? "served-hot" : "opening")}
+              >
+                {hot ? "All delivered hot" : "Into the fridge"}
+              </button>
+            ))}
+          </div>
+        )}
+        {(kind === "cooking" ||
+          (kind === "cooling" && slot !== "served-hot")) && (
           <Temp
             label={
               kind === "cooking"
@@ -584,15 +622,19 @@ function RecordForm({
         {kind === "delivery-temp" && (
           <>
             <div className={s.chips}>
-              {(["leaving", "last-drop"] as const).map((x) => (
+              {DELIVERY_SLOTS.map(([x, text]) => (
                 <button
                   key={x}
                   type="button"
                   className={x === slot ? s.chipOn : s.chip}
                   style={big}
-                  onClick={() => setSlot(x)}
+                  onClick={() => {
+                    setSlot(x);
+                    if (!open.corrects && isHotSlot(x) !== isHotSlot(slot))
+                      setReading(presetFor(kind, rules, { slot: x }));
+                  }}
                 >
-                  {x === "leaving" ? "Leaving the kitchen" : "Last drop"}
+                  {text}
                 </button>
               ))}
             </div>
@@ -887,7 +929,9 @@ export function BatchPanel({
             style={{ fontWeight: 800, fontSize: 13 }}
           >
             {b.cooled
-              ? "✓ In the fridge"
+              ? b.servedHot
+                ? "✓ All delivered hot"
+                : "✓ In the fridge"
               : b.cooked
                 ? "Cooling: record it on Checks"
                 : "Not hot enough: probe again on Checks"}

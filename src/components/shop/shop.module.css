@@ -1351,6 +1351,38 @@
 }
 
 /* Allergen table: scrolls sideways inside its box on a phone, first column stays put. */
+.allergenTop {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+/* For the printed table and the kitchen's screen. On a phone you're already on the page. */
+.allergenQr {
+  display: none;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  padding: 4px 12px 12px;
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid var(--border);
+  color: #000;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.allergenQr img {
+  display: block;
+}
+
+@media (min-width: 700px) {
+  .allergenQr {
+    display: flex;
+  }
+}
+
 .allergenScroll {
   overflow-x: auto;
   background: var(--white);
@@ -1455,6 +1487,12 @@
     display: none !important;
   }
 
+  .allergenQr {
+    display: flex;
+    border: none;
+    padding: 0;
+  }
+
   .allergenScroll {
     overflow: visible;
     border: none;
@@ -1462,6 +1500,23 @@
 
   .allergenTable {
     font-size: 10px;
+  }
+
+  /* Tight enough for the whole menu to fit on one A4 sheet. */
+  .allergenTable th,
+  .allergenTable td {
+    padding-top: 3px;
+    padding-bottom: 3px;
+  }
+
+  .allergenHead {
+    height: auto;
+    font-size: 10px;
+  }
+
+  .allergenYes {
+    font-size: 12px;
+    line-height: 1.2;
   }
 
   .allergenTable tbody th {

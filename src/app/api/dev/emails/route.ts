@@ -76,7 +76,19 @@ function build() {
   const order = sample();
   const collecting = sample({ fulfilment: 'collection', deliveryFee: 0, total: 97.1, deliveryAddress: null });
   const second = sample({ id: 1043, number: 'OJ-3HV9TC', customerName: 'Tunde Bello', deliveryAddress: 'Tunde Bello\n4 Sample Street\nSalford\nM5 4WT', summary: '3 × Egusi Soup + Pounded Yam', items: [{ kind: 'single', label: 'Egusi Soup + Pounded Yam', qty: 3, discountPercent: 0, meals: [meal('Egusi Soup', ['Fish', 'Crustaceans', 'Celery'], ['Pounded Yam'])], total: 49.5 }], savings: 0, total: 49.5, subtotal: 49.5 });
+  const hotMeal = (m: OrderMeal): OrderMeal => ({ ...m, name: `${m.name} (delivered hot)`, hot: true });
+  const items = order.items as unknown as OrderItem[];
+  const hotSingle = { ...items[0], label: 'Jollof Rice, chicken (delivered hot) + Plantain', meals: items[0].meals.map(hotMeal) };
+  const mixed = sample({ hotHour: 18, items: [hotSingle, items[1]] });
+  const allHot = sample({ hotHour: 18, items: [hotSingle], savings: 0, subtotal: 26, total: 29.5, summary: '2 × Jollof Rice, chicken (delivered hot) + Plantain' });
   return {
+    'confirmation-hot': confirmationEmail(allHot, { kitchenNote: null }, DELIVERY),
+    'confirmation-hot-and-chilled': confirmationEmail(mixed, { kitchenNote: null }, DELIVERY),
+    'accepted-hot': acceptedEmail({ ...allHot, status: 'accepted' }),
+    'out-for-delivery-hot': statusEmail({ ...allHot, status: 'out-for-delivery' }),
+    'out-for-delivery-hot-and-chilled': statusEmail({ ...mixed, status: 'out-for-delivery' }),
+    'kitchen-new-order-hot': kitchenOrderEmail(allHot),
+    'kitchen-lists-hot': listsEmail([second, allHot], '2026-11-28'),
     confirmation: confirmationEmail(order, { kitchenNote: null }, DELIVERY),
     'confirmation-collection': confirmationEmail(collecting, { kitchenNote: null }, DELIVERY),
     'confirmation-with-note': confirmationEmail(order, { kitchenNote: 'We’re closed from 24 to 27 December. Orders for 2 January open on Boxing Day.' }),

@@ -84,6 +84,17 @@ export const Orders: CollectionConfig = {
       admin: { position: 'sidebar', readOnly: true },
     },
     {
+      name: 'hotHour',
+      type: 'number',
+      label: 'Hot delivery hour',
+      admin: {
+        position: 'sidebar',
+        readOnly: true,
+        condition: data => data?.hotHour !== null && data?.hotHour !== undefined,
+        description: 'The hour the Customer chose, on the 24-hour clock: 18 means 6pm to 7pm.',
+      },
+    },
+    {
       name: 'cutoffAt',
       type: 'date',
       label: 'Cut-off',

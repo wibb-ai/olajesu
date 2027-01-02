@@ -7,7 +7,7 @@ import { refundedUnits } from './refunds';
  * in writing at delivery, which the law asks for when food is ordered online, and the use-by dates.
  */
 
-export type SlipMeal = { line: string; qty: number; allergens: string[]; mayContain: string; useBy: string | null };
+export type SlipMeal = { line: string; qty: number; allergens: string[]; mayContain: string; useBy: string | null; hot: boolean };
 type SlipBatch = Pick<Batch, 'meal' | 'mealName' | 'day' | 'useBy'>;
 
 const mealLine = (m: OrderMeal) => (m.addOns ? `${m.name} + ${m.addOns}` : m.name);
@@ -42,7 +42,7 @@ export function slipMeals(order: Pick<Order, 'items' | 'refundedUnits' | 'delive
       const line = mealLine(m);
       const row = seen.get(line);
       if (row) row.qty += 1;
-      else seen.set(line, { line, qty: 1, allergens: m.allergens, mayContain: m.mayContain, useBy: useByFor(m, day, batches) });
+      else seen.set(line, { line, qty: 1, allergens: m.allergens, mayContain: m.mayContain, useBy: m.hot ? null : useByFor(m, day, batches), hot: !!m.hot });
     });
   });
   return [...seen.values()];

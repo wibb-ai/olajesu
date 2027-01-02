@@ -15,6 +15,7 @@ import * as migration_20261201_232452_homepage_story_reviews from './20261201_23
 import * as migration_20261203_235342_nutmeg from './20261203_235342_nutmeg';
 import * as migration_20261204_103322_order_steps from './20261204_103322_order_steps';
 import * as migration_20261208_170614_delivery_schedule from './20261208_170614_delivery_schedule';
+import * as migration_20261219_120000_hot_delivery_fields from './20261219_120000_hot_delivery_fields';
 import * as migration_20261220_120000_launch_delivery_settings from './20261220_120000_launch_delivery_settings';
 import * as migration_20261221_120000_launch_menu from './20261221_120000_launch_menu';
 import * as migration_20261221_130000_launch_admin_settings from './20261221_130000_launch_admin_settings';
@@ -23,6 +24,7 @@ import * as migration_20261221_150000_jollof_shelf_life from './20261221_150000_
 import * as migration_20261228_120000_soup_sizes from './20261228_120000_soup_sizes';
 import * as migration_20261230_120000_homepage_story from './20261230_120000_homepage_story';
 import * as migration_20261230_130000_slip_wording from './20261230_130000_slip_wording';
+import * as migration_20270101_230000_hot_delivery_launch from './20270101_230000_hot_delivery_launch';
 
 export const migrations = [
   {
@@ -108,7 +110,12 @@ export const migrations = [
   {
     up: migration_20261208_170614_delivery_schedule.up,
     down: migration_20261208_170614_delivery_schedule.down,
-    name: '20261208_170614_delivery_schedule'
+    name: '20261208_170614_delivery_schedule',
+  },
+  {
+    up: migration_20261219_120000_hot_delivery_fields.up,
+    down: migration_20261219_120000_hot_delivery_fields.down,
+    name: '20261219_120000_hot_delivery_fields',
   },
   {
     up: migration_20261220_120000_launch_delivery_settings.up,
@@ -149,5 +156,10 @@ export const migrations = [
     up: migration_20261230_130000_slip_wording.up,
     down: migration_20261230_130000_slip_wording.down,
     name: '20261230_130000_slip_wording',
+  },
+  {
+    up: migration_20270101_230000_hot_delivery_launch.up,
+    down: migration_20270101_230000_hot_delivery_launch.down,
+    name: '20270101_230000_hot_delivery_launch',
   },
 ];

@@ -98,7 +98,7 @@ export const FoodSafetySettings: GlobalConfig = {
           type: 'row',
           fields: [limit('coolMinutes', 'Cooling: into the fridge within (minutes)'), limit('coolMax', 'Cooling: warning above', 'Temperature when it goes in.')],
         },
-        { type: 'row', fields: [limit('deliveryMax', 'Delivery: food at most', 'Leaving the kitchen and at the last drop.')] },
+        { type: 'row', fields: [limit('deliveryMax', 'Chilled delivery: food at most', 'Leaving the kitchen and at the last drop.'), limit('hotMin', 'Hot delivery: food at least', 'Leaving the kitchen and at the last drop. The legal limit is 63°C.')] },
         {
           type: 'row',
           fields: [limit('chilledInMax', 'Supplier deliveries: chilled at most'), limit('frozenInMax', 'Supplier deliveries: frozen at most')],

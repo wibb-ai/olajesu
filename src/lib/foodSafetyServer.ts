@@ -1,6 +1,6 @@
 import type { Payload } from 'payload';
 
-import type { Batch, FoodSafetyRecord } from '../payload-types';
+import type { Batch, FoodSafetyRecord, Order } from '../payload-types';
 import { card, emailLayout, escapeHtml as e, muted, para, sendEmail, site } from './email';
 import {
   DEFAULT_RULES,
@@ -10,6 +10,7 @@ import {
   kindLabel,
   RECORD_KINDS,
   lastUseDay,
+  type Delivering,
   type DueItem,
   type FoodSafetyRules,
   type RecordInput,
@@ -17,6 +18,7 @@ import {
   type SavedRecord,
 } from './foodSafety';
 import { kitchenInboxFor, longDate } from './orderEmails';
+import type { OrderItem } from './orders';
 import { KITCHEN_STATUSES, londonToday, ordersForDay, type Staff } from './staff';
 
 /** The Master admin's Food safety settings, with the usual defaults for anything not set. */
@@ -38,6 +40,7 @@ export async function getFoodSafetyRules(payload: Payload): Promise<FoodSafetyRu
       coolMinutes: num(l.coolMinutes, L.coolMinutes),
       coolMax: num(l.coolMax, L.coolMax),
       deliveryMax: num(l.deliveryMax, L.deliveryMax),
+      hotMin: num(l.hotMin, L.hotMin),
       chilledInMax: num(l.chilledInMax, L.chilledInMax),
       frozenInMax: num(l.frozenInMax, L.frozenInMax),
     },
@@ -94,6 +97,16 @@ export function batchState(b: Batch, records: FoodSafetyRecord[]) {
     cooked: !!last && last.outcome !== 'problem',
     cookedAt: cooking[0]?.createdAt ?? b.createdAt,
     cooled: mine.some(r => r.kind === 'cooling'),
+    servedHot: mine.filter(r => r.kind === 'cooling').pop()?.slot === 'served-hot',
+  };
+}
+
+/** What these Orders' deliveries carry; Collections don't count. */
+function carrying(orders: Pick<Order, 'fulfilment' | 'hotHour' | 'items'>[]): Delivering {
+  const out = orders.filter(o => o.fulfilment !== 'collection');
+  return {
+    hot: out.some(o => typeof o.hotHour === 'number'),
+    chilled: out.some(o => ((o.items ?? []) as OrderItem[]).some(it => it.meals.some(m => !m.hot))),
   };
 }
 
@@ -109,7 +122,7 @@ export async function checksForDay(payload: Payload, day: string) {
   // A batch can be cooled the next morning, so look a day ahead for its records too.
   const batchRecords = [...records, ...(await recordsBetween(payload, addDays(day, 1), addDays(day, 1)))];
   const states = batches.map(b => batchState(b, batchRecords));
-  const delivering = orders.some(o => o.fulfilment !== 'collection');
+  const delivering = carrying(orders);
   const due = dueFor(day, rules, records.map(toSaved), recent.map(toSaved), states, delivering);
   return { rules, records, batches: states, due, delivering };
 }
@@ -268,14 +281,14 @@ export function missedChecksEmail(day: string, missed: DueItem[]) {
   return { subject, html, text };
 }
 
-/** Delivery dates in a range that have delivery (not collection) Orders. */
+/** What goes out for delivery on each day in a range. */
 async function deliveryDaysBetween(payload: Payload, from: string, to: string) {
   const { docs } = await payload.find({
     collection: 'orders',
     overrideAccess: true,
     depth: 0,
     pagination: false,
-    select: { deliveryDate: true, fulfilment: true },
+    select: { deliveryDate: true, fulfilment: true, hotHour: true, items: true },
     where: {
       and: [
         { deliveryDate: { greater_than_equal: `${from}T00:00:00.000Z` } },
@@ -284,7 +297,7 @@ async function deliveryDaysBetween(payload: Payload, from: string, to: string) {
       ],
     },
   });
-  return new Set(docs.filter(o => o.fulfilment !== 'collection').map(o => o.deliveryDate.slice(0, 10)));
+  return (day: string) => carrying(docs.filter(o => o.deliveryDate.slice(0, 10) === day));
 }
 
 /**
@@ -300,7 +313,7 @@ export async function diary(payload: Payload, from: string, to: string) {
     const records = all.filter(r => r.day === d);
     const recent = all.filter(r => r.day < d && r.day >= addDays(d, -31));
     const states = batches.filter(b => b.day === d).map(b => batchState(b, all));
-    const missed = d > today ? [] : dueFor(d, rules, records.map(toSaved), recent.map(toSaved), states, delivering.has(d)).filter(m => !m.masterOnly);
+    const missed = d > today ? [] : dueFor(d, rules, records.map(toSaved), recent.map(toSaved), states, delivering(d)).filter(m => !m.masterOnly);
     if (records.length || missed.length) days.push({ day: d, records, missed, past: d < today });
   }
   const corrected = new Set(all.map(r => relId(r.corrects)).filter((x): x is number => !!x));

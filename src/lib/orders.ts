@@ -29,6 +29,8 @@ export type OrderMeal = {
   addOnsPrice: number;
   allergens: string[];
   mayContain: string;
+  /** Delivered hot, in the Order's chosen hour. Its name says so too. */
+  hot?: boolean;
   /** What the Customer chose, so the Order can be reordered from today's menu. */
   choice?: Choice;
 };
@@ -101,6 +103,7 @@ function orderMeal(menu: Menu, choice: Choice, discountPercent: number): OrderMe
     addOnsPrice: pounds(addOnsPence(menu, choice)),
     allergens,
     mayContain,
+    hot: !!choice.hot,
     choice,
   };
 }

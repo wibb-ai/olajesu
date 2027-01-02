@@ -290,3 +290,15 @@
     display: none;
   }
 }
+
+/* An Order going out hot, with its hour. */
+.hot {
+  display: inline-block;
+  margin: 0 0 6px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: #b4531b;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+}
